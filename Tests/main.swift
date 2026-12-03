@@ -113,7 +113,8 @@ let fake = [
     Candidate(id: "lllllllllll", title: "BAD BUNNY - DtMF (Visualizer) | DeBÍ TiRAR MáS FOToS", channel: "Bad Bunny", duration: 240, index: 1),
 ]
 let pf = Matcher.choose(fake, artist: "Bad Bunny", song: "DtMF")
-check(pf.clip?.result.ownChannel == false, "fan 'official' flagged as not own (\(pf.clip?.candidate.channel ?? "none"))")
+check(pf.alternative?.candidate.id == "lllllllllll", "artist's visualizer kept as stand-in")
+check(pf.clip == nil || pf.clip?.result.ownChannel == false, "fan 'official' not trusted (\(pf.clip?.candidate.channel ?? "none"))")
 check(Matcher.correctedName(song: "Moster Inc.", title: "Carlos Vives, Juanes - Monster Inc. (Official Audio)") == "Monster Inc.", "typo corrected: \(Matcher.correctedName(song: "Moster Inc.", title: "Carlos Vives, Juanes - Monster Inc. (Official Audio)") ?? "nil")")
 check(Matcher.correctedName(song: "Nekromantik", title: "Slayyyter - nekromantik! (Official Video)") == nil, "no correction when only punctuation differs")
 
