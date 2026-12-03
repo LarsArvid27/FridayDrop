@@ -28,6 +28,7 @@ struct ContentView: View {
                 }
             }
             .listStyle(.sidebar)
+            .frame(minHeight: 0, maxHeight: .infinity)
             .debugFrame("sidebar")
             .navigationSplitViewColumnWidth(min: 230, ideal: 260)
             .toolbar {
@@ -57,7 +58,7 @@ struct ContentView: View {
                     }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
             .debugFrame("detail")
         }
         .debugFrame("split")

@@ -27,13 +27,14 @@ struct JobDetailView: View {
                 Divider()
                 if job.items.isEmpty {
                     emptySongs
+                        .frame(minHeight: 0, maxHeight: .infinity)
                 } else {
                     songList(job)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                         .debugFrame("songs")
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
             .toolbar {
                 ToolbarItemGroup {
                     Button {
