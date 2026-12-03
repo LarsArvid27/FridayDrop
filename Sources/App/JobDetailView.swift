@@ -7,6 +7,7 @@ struct JobDetailView: View {
 
     @State private var showingAdd = false
     @State private var showingEditList = false
+    @State private var showingMissingFocus = false
     @State private var editItem: SongItem? = nil
     @State private var linkItem: SongItem? = nil
 
@@ -32,6 +33,7 @@ struct JobDetailView: View {
                     songList(job)
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                         .debugFrame("songs")
+                    missingFocusBar(job)
                 }
             }
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
@@ -59,12 +61,20 @@ struct JobDetailView: View {
                 case "edit": editItem = job.items.last
                 case "add": showingAdd = true
                 case "list": showingEditList = true
+                case "focus": showingMissingFocus = true
                 default: break
                 }
             }
             .sheet(isPresented: $showingAdd) {
                 LocalizedRoot {
                     AddSongsSheet { items in store.addItems(items, to: jobID) }
+                }
+            }
+            .sheet(isPresented: $showingMissingFocus) {
+                LocalizedRoot {
+                    MissingFocusSheet(items: job.items.filter { $0.needsFocus }) { focus in
+                        store.setFocusTracks(jobID, focus)
+                    }
                 }
             }
             .sheet(isPresented: $showingEditList) {
@@ -275,6 +285,33 @@ struct JobDetailView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Bar at the very bottom: albums that still have no focus track.
+    @ViewBuilder
+    private func missingFocusBar(_ job: ReleaseJob) -> some View {
+        let count = job.items.filter { $0.needsFocus }.count
+        if count > 0 {
+            Divider()
+            HStack {
+                Button {
+                    showingMissingFocus = true
+                } label: {
+                    Label(count == 1
+                          ? L("1 album without a focus track", "1 álbum sin canción foco")
+                          : fmt(L("%@ albums without a focus track", "%@ álbumes sin canción foco"), String(count)),
+                          systemImage: "opticaldisc")
+                }
+                .buttonStyle(.bordered)
+                .tint(Brand.purple)
+                Spacer()
+                Text(L("Until you add one, the album name is searched.", "Mientras no lo añadas, se busca el nombre del álbum."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+        }
     }
 
     private func songList(_ job: ReleaseJob) -> some View {

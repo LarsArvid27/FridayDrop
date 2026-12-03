@@ -56,12 +56,12 @@ jobs:
           log show --last 1m --style compact --predicate 'process == "FridayDrop"' 2>/dev/null | tail -60 >> build/diag.txt || true
           osascript -e 'tell application "Friday Drop" to quit' || true
           sleep 3
-          python3 -c "import json;d=json.load(open('Tests/sample-jobs.json'));d[0]['items']=d[0]['items'][:3];json.dump(d,open('$HOME/Library/Application Support/FridayDrop/jobs.json','w'))"
+          python3 -c "import json;d=json.load(open('Tests/sample-jobs.json'));d[0]['items']=d[0]['items'][:3]+[i for i in d[0]['items'] if i['artist'] in ('21 Savage','Slayyyter')];json.dump(d,open('$HOME/Library/Application Support/FridayDrop/jobs.json','w'))"
           defaults write app.fridaydrop.FridayDrop language english
           FRIDAYDROP_DEBUG=1 "build/Friday Drop.app/Contents/MacOS/FridayDrop" 2> build/layout.txt &
           sleep 10
           screencapture -x build/app-window-short.png
-          for SHEET in edit add list; do
+          for SHEET in edit add list focus; do
             pkill -x FridayDrop || true
             sleep 2
             FRIDAYDROP_OPEN=$SHEET "build/Friday Drop.app/Contents/MacOS/FridayDrop" &

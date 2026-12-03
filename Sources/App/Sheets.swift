@@ -269,3 +269,71 @@ struct LinkSheet: View {
         .frame(width: 500)
     }
 }
+
+/// Albums that still have no focus track: copy the list, or type the focus tracks here.
+struct MissingFocusSheet: View {
+    let items: [SongItem]
+    let onSave: ([UUID: String]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var focus: [UUID: String] = [:]
+    @State private var copied = false
+
+    private var listText: String {
+        items.map { "\($0.artist) — \($0.album ?? "")" }.joined(separator: "\n")
+    }
+
+    private func binding(_ id: UUID) -> Binding<String> {
+        Binding(get: { focus[id] ?? "" }, set: { focus[id] = $0 })
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(L("Albums without a focus track", "Álbumes sin canción foco")).font(.title2.weight(.bold))
+            Text(L("Type the focus track of each one, or copy the list to ask for them. Empty ones stay as they are.",
+                   "Escribe la canción foco de cada uno, o copia la lista para pedirlas. Los que dejes vacíos se quedan igual."))
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            List(items) { it in
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(it.album ?? "").fontWeight(.semibold).lineLimit(1)
+                        Text(it.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    TextField(L("Focus track", "Canción foco"), text: binding(it.id))
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 220)
+                }
+                .padding(.vertical, 3)
+            }
+            .listStyle(.inset)
+            .frame(minHeight: 160)
+
+            HStack {
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(listText, forType: .string)
+                    copied = true
+                } label: {
+                    Label(copied ? L("Copied", "Copiada") : L("Copy List", "Copiar lista"),
+                          systemImage: copied ? "checkmark" : "doc.on.doc")
+                }
+                Spacer()
+                Button(L("Cancel", "Cancelar")) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button(L("Save", "Guardar")) {
+                    onSave(focus)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+                .tint(Brand.purple)
+                .disabled(!focus.values.contains { !$0.trimmed.isEmpty })
+            }
+        }
+        .padding(20)
+        .frame(width: 600, height: 460)
+    }
+}

@@ -66,17 +66,17 @@
    {
     "id": "B4E92DC3-EC30-4E5E-A736-CDB827F6E8FC",
     "artist": "21 Savage",
-    "song": "Don’t Come Come Out The House",
-    "status": "notFound",
-    "progress": 0,
-    "message": "Aún no se ha encontrado ningún vídeo"
+    "song": "",
+    "status": "done",
+    "progress": 1,
+    "album": "Don’t Come Come Out The House"
    },
    {
     "id": "0628A455-4357-4211-B9A2-8AEEFD4E73EB",
     "artist": "Slayyyter",
-    "song": "Nekromantik",
-    "status": "pending",
-    "progress": 0,
+    "song": "",
+    "status": "done",
+    "progress": 1,
     "album": "Wor$t man in America"
    },
    {

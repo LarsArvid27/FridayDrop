@@ -209,6 +209,14 @@ final class JobStore: ObservableObject {
         if changed { startPending(jobID) }
     }
 
+    /// Sets the focus track of several albums at once (from the "albums without a focus track" list).
+    func setFocusTracks(_ jobID: UUID, _ focus: [UUID: String]) {
+        for (itemID, track) in focus where !track.trimmed.isEmpty {
+            guard let it = item(itemID, in: jobID) else { continue }
+            updateItem(jobID, itemID, artist: it.artist, song: track, album: it.album, manualURL: it.manualURL)
+        }
+    }
+
     func removeItem(_ itemID: UUID, from jobID: UUID) {
         guard let it = item(itemID, in: jobID), !it.status.isActive else { return }
         write(jobID) { $0.items.removeAll { $0.id == itemID } }
