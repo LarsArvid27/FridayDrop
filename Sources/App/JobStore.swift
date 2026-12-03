@@ -357,7 +357,7 @@ final class JobStore: ObservableObject {
         }
 
         // 2. Search YouTube.
-        let result = await Downloader.search(artist: item.artist, song: item.song, opts: opts, jobID: jobID)
+        let result = await Downloader.search(artist: item.artist, song: item.searchSong, opts: opts, jobID: jobID)
         if stopRequested.contains(jobID) {
             mutateItem(jobID, itemID) { $0.status = wasTemporary ? .waiting : .pending }
             return
@@ -413,7 +413,11 @@ final class JobStore: ObservableObject {
     private func matchNotes(_ pick: Matcher.Pick, item: SongItem, jobID: UUID, itemID: UUID) -> ([String], SongItem) {
         var notes: [String] = []
         var named = item
-        if pick.result.fuzzy {
+        if pick.result.fuzzy && item.needsFocus {
+            notes.append(fmt(L("Name didn't match exactly. Found “%@”, check it's the right one",
+                               "El nombre no coincidía exactamente. Se encontró «%@», comprueba que es el correcto"), pick.candidate.title))
+        }
+        if pick.result.fuzzy && !item.needsFocus {
             if let fixed = Matcher.correctedName(song: item.song, title: pick.candidate.title), fixed != item.song {
                 notes.append(fmt(L("Name corrected from “%@” to “%@” to match the video",
                                    "Nombre corregido de «%@» a «%@» según el vídeo"), item.song, fixed))

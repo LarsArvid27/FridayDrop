@@ -31,6 +31,9 @@ enum ListParser {
     /// "Focus:" or "Foco:" (any case), with an optional separator before it: "| Focus:", "- foco:", "(Focus:".
     static let focusPattern = #"\s*[|/–—-]?\s*[\(\[]?\s*\bfoc(?:us|o)\s*:\s*"#
 
+    /// Tags that mean "this is an album / EP", not a single.
+    static let albumTags = "album|álbum|ep|lp|mixtape|deluxe|deluxe edition"
+
     static let quoteChars = CharacterSet(charactersIn: "\"“”„«»‘’‚'`´")
 }
 
@@ -69,6 +72,7 @@ extension SongItem {
         // Split artist and title.
         var artist = ""
         var title = ""
+        var isAlbum = false
         if line.contains("\t") {
             let parts = line.components(separatedBy: "\t").map { $0.trimmed }.filter { !$0.isEmpty }
             artist = parts.first ?? ""
@@ -76,6 +80,7 @@ extension SongItem {
             if parts.count > 2 {
                 // Third column may be "Single"/"Album" or a focus song.
                 let rest = parts.dropFirst(2).joined(separator: " ")
+                if rest.regexRange("^(\(ListParser.albumTags))$") != nil { isAlbum = true }
                 if rest.regexRange("^(\(ListParser.releaseTags))$") == nil, focus == nil, rest.regexRange(#"^foc"#) == nil {
                     title += " " + rest
                 }
@@ -96,6 +101,10 @@ extension SongItem {
             return nil
         }
 
+        if title.regexRange(#"[|/–—-]\s*(\#(ListParser.albumTags))\s*$"#) != nil
+            || title.regexRange(#"[\[(](\#(ListParser.albumTags))[\])]\s*$"#) != nil {
+            isAlbum = true
+        }
         title = stripReleaseTags(title)
         artist = cleanPart(artist, stripClosingBracket: false)
         title = cleanPart(title, stripClosingBracket: false)
@@ -104,6 +113,10 @@ extension SongItem {
 
         if let focus {
             return SongItem(artist: artist, song: focus, album: title.isEmpty ? nil : title, manualURL: manual)
+        }
+        if isAlbum && !title.isEmpty {
+            // Album without a focus track yet: keep the album name, the focus can be added later.
+            return SongItem(artist: artist, song: "", album: title, manualURL: manual)
         }
         return SongItem(artist: artist, song: title, album: nil, manualURL: manual)
     }
@@ -166,7 +179,9 @@ extension SongItem {
     /// One line that parses back into this same song (used by "Edit as text").
     var asLine: String {
         var s = "\(artist) - "
-        if let album, !album.isEmpty {
+        if let album, !album.isEmpty, song.trimmed.isEmpty {
+            s += "\(album) - \(L("Album", "Álbum"))"
+        } else if let album, !album.isEmpty {
             s += "\(album) - \(L("Focus", "Foco")): \(song)"
         } else {
             s += song

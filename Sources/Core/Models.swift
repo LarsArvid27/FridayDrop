@@ -68,10 +68,16 @@ struct SongItem: Identifiable, Codable, Equatable {
         hasTemporaryFile = false
     }
 
-    var display: String { "\(artist) - \(song)" }
+    /// Album without a focus track yet: we search for the album name.
+    var needsFocus: Bool { song.trimmed.isEmpty && !(album ?? "").trimmed.isEmpty }
+
+    /// What to look for on YouTube.
+    var searchSong: String { needsFocus ? (album ?? "") : song }
+
+    var display: String { "\(artist) - \(searchSong)" }
 
     var fileBaseName: String {
-        let raw = "\(artist) - \(song)"
+        let raw = "\(artist) - \(searchSong)"
         let bad = CharacterSet(charactersIn: "/\\:*?\"<>|\n\r\t")
         let cleaned = raw.components(separatedBy: bad).joined(separator: " ")
             .replacingOccurrences(of: "  ", with: " ")

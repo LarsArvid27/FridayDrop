@@ -45,8 +45,9 @@ struct ListEditor: View {
                         .padding(8)
                     List(parsed) { p in
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(p.song).fontWeight(.medium).lineLimit(1)
-                            Text(p.album.map { "\(p.artist) · \($0)" } ?? p.artist)
+                            Text(p.searchSong).fontWeight(.medium).lineLimit(1)
+                            Text(p.needsFocus ? "\(p.artist) · \(L("Album, no focus yet", "Álbum, sin foco"))"
+                                 : (p.album.map { "\(p.artist) · \($0)" } ?? p.artist))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             if p.manualURL != nil {
                                 Label(L("(link)", "(enlace)"), systemImage: "link").font(.caption2).foregroundStyle(.secondary)
@@ -156,7 +157,7 @@ struct EditSongSheet: View {
 
     private var linkValid: Bool { link.trimmed.isEmpty || SongItem.youTubeID(from: link) != nil }
     private var canSave: Bool {
-        !artist.trimmed.isEmpty && !song.trimmed.isEmpty && linkValid && (!isAlbum || !album.trimmed.isEmpty)
+        !artist.trimmed.isEmpty && linkValid && (isAlbum ? !album.trimmed.isEmpty : !song.trimmed.isEmpty)
     }
 
     var body: some View {
@@ -166,9 +167,19 @@ struct EditSongSheet: View {
             Form {
                 TextField(L("Artist", "Artista"), text: $artist)
                 Toggle(L("It's an album or EP (download only the focus track)", "Es un álbum o EP (descargar solo el foco)"), isOn: $isAlbum)
+                    .onChange(of: isAlbum) { on in
+                        if on && album.trimmed.isEmpty {
+                            // The name typed so far is the album's: move it, then ask for the focus track.
+                            album = song
+                            song = ""
+                        } else if !on && song.trimmed.isEmpty {
+                            song = album
+                        }
+                    }
                 if isAlbum {
                     TextField(L("Album / EP", "Álbum / EP"), text: $album)
-                    TextField(L("Focus track", "Canción foco"), text: $song)
+                    TextField(L("Focus track", "Canción foco"), text: $song,
+                              prompt: Text(L("Not known yet: searches the album name", "Aún no se sabe: se busca el nombre del álbum")))
                 } else {
                     TextField(L("Song", "Canción"), text: $song)
                 }

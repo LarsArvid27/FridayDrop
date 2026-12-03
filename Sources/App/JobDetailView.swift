@@ -363,14 +363,19 @@ struct ItemRow: View {
                 HStack(spacing: 4) {
                     Text(item.artist).foregroundStyle(.secondary)
                     Text("–").foregroundStyle(.tertiary)
-                    Text(item.song).fontWeight(.semibold)
+                    Text(item.searchSong).fontWeight(.semibold)
                     if item.manualURL != nil {
                         Image(systemName: "link").font(.caption).foregroundStyle(.secondary)
                             .help(L("Specific video", "Vídeo concreto"))
                     }
                 }
                 .lineLimit(1)
-                if let album = item.album {
+                if item.needsFocus {
+                    Text(L("Album · no focus track yet (searching the album name)", "Álbum · aún sin canción foco (se busca el nombre del álbum)"))
+                        .font(.caption)
+                        .foregroundStyle(Brand.purple)
+                        .lineLimit(1)
+                } else if let album = item.album {
                     Text(fmt(L("from %@", "de %@"), album))
                         .font(.caption)
                         .foregroundStyle(.secondary)
