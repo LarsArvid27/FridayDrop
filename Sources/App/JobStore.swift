@@ -133,9 +133,13 @@ final class JobStore: ObservableObject {
         return job.id
     }
 
-    func rename(_ id: UUID, to name: String) { write(id) { $0.name = name } }
+    func rename(_ id: UUID, to name: String) {
+        guard let j = job(id), j.name != name else { return }
+        write(id) { $0.name = name }
+    }
 
     func setDate(_ id: UUID, _ date: Date) {
+        guard let j = job(id), abs(j.date.timeIntervalSince(date)) >= 1 else { return }
         write(id) { job in
             job.date = date
             if job.state == .finished && date > Date() && job.doneCount < job.items.count { job.state = .scheduled }
@@ -143,7 +147,10 @@ final class JobStore: ObservableObject {
         updateKeepAwake()
     }
 
-    func setFolder(_ id: UUID, _ path: String?) { write(id) { $0.folderPath = path } }
+    func setFolder(_ id: UUID, _ path: String?) {
+        guard let j = job(id), j.folderPath != path else { return }
+        write(id) { $0.folderPath = path }
+    }
 
     func delete(_ id: UUID) {
         if running.contains(id) { stop(id) }
@@ -365,6 +372,16 @@ final class JobStore: ObservableObject {
 
         case .found(let clip, let alternative, let upcomingClip):
             if let clip {
+                // Not on the artist's channel (often a fan re-upload before release day):
+                // keep it for now, but keep looking for the official one while retries last.
+                let provisional = !clip.result.ownChannel && Prefs.retryEnabled
+                if provisional && wasTemporary && item.videoID == clip.candidate.id {
+                    mutateItem(jobID, itemID) {
+                        $0.status = .waiting
+                        $0.message = L("Waiting for the video on the artist's channel", "Esperando el vídeo en el canal del artista")
+                    }
+                    return
+                }
                 let (notes, named) = matchNotes(clip, item: item, jobID: jobID, itemID: itemID)
                 let note: String? = notes.isEmpty ? nil : notes.joined(separator: " · ")
                 mutateItem(jobID, itemID, save: false) { $0.status = .downloading; $0.videoID = clip.candidate.id; $0.videoTitle = clip.candidate.title }
@@ -375,7 +392,7 @@ final class JobStore: ObservableObject {
                     await standIn(alternative, jobID: jobID, itemID: itemID, item: item, folder: folder, opts: opts,
                                   premiere: true, wasTemporary: wasTemporary, jobDate: jobDate)
                 } else {
-                    apply(outcome, jobID: jobID, itemID: itemID, note: note, temporary: false, checkAge: true, jobDate: jobDate)
+                    apply(outcome, jobID: jobID, itemID: itemID, note: note, temporary: provisional, checkAge: true, jobDate: jobDate)
                 }
             } else if upcomingClip != nil {
                 await standIn(alternative, jobID: jobID, itemID: itemID, item: item, folder: folder, opts: opts,
@@ -521,11 +538,21 @@ final class JobStore: ObservableObject {
                            String(missing), DateText.time(next)))
             }
         } else {
-            write(id) { $0.state = .finished; $0.nextRetry = nil }
-            if done == total {
+            write(id) { job in
+                job.state = .finished
+                job.nextRetry = nil
+                // No more retries: what we downloaded for now is what we keep.
+                for k in job.items.indices where job.items[k].hasTemporaryFile && job.items[k].filePath != nil {
+                    job.items[k].status = .done
+                    job.items[k].hasTemporaryFile = false
+                    job.items[k].message = nil
+                }
+            }
+            let finalDone = self.job(id)?.doneCount ?? done
+            if finalDone == total {
                 notify(fmt(L("All %@ videos downloaded ✓", "Los %@ vídeos descargados ✓"), String(total)), j.name)
             } else {
-                notify(fmt(L("%@ of %@ videos downloaded", "%@ de %@ vídeos descargados"), String(done), String(total)), j.name)
+                notify(fmt(L("%@ of %@ videos downloaded", "%@ de %@ vídeos descargados"), String(finalDone), String(total)), j.name)
             }
         }
         saveNow()
