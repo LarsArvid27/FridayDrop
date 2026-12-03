@@ -1,0 +1,94 @@
+[
+ {
+  "id": "9C947AF3-A39A-46A4-85C3-58AE2C45399E",
+  "name": "Lanzamientos · viernes, 5 de diciembre",
+  "date": 818145000.0,
+  "items": [
+   {
+    "id": "BAFADF64-F618-4835-9023-C2A571A5277E",
+    "artist": "Cano",
+    "song": "No tiene sentido",
+    "status": "done",
+    "progress": 1,
+    "videoTitle": "Cano - No tiene sentido (Videoclip Oficial)"
+   },
+   {
+    "id": "D54FD1E9-2F3B-402C-9C3B-0E73EB714FD1",
+    "artist": "Carmen Lancho",
+    "song": "Depredador Natural",
+    "status": "done",
+    "progress": 1,
+    "videoTitle": "Carmen Lancho - Depredador Natural (Videoclip Oficial)"
+   },
+   {
+    "id": "947CEE1E-8974-4B82-AA94-ED3379424B68",
+    "artist": "Alleh",
+    "song": "muy rápido",
+    "status": "waiting",
+    "progress": 0,
+    "album": "CUANDO SEA GRANDE",
+    "message": "Aún no es público, se volverá a intentar",
+    "matchNote": "El videoclip se estrena más tarde. De momento se ha descargado visualizer"
+   },
+   {
+    "id": "CE46EECE-6AA3-446B-AB32-AC99B49E796E",
+    "artist": "Luis R Conriquez ft. Oswaldo NR",
+    "song": "YTLS",
+    "status": "done",
+    "progress": 1,
+    "videoTitle": "Luis R Conriquez ft. Oswaldo NR - YTLS (Videoclip Oficial)"
+   },
+   {
+    "id": "1E9D3184-5669-471F-A046-17782907F93E",
+    "artist": "Bomba Estereo y DJ Snake",
+    "song": "Quiero (From the Motion Picture ‘Campeón Gabacho’)",
+    "status": "done",
+    "progress": 1,
+    "matchNote": "Ojo: subido el 2 oct 2026, puede que no sea el nuevo lanzamiento",
+    "videoTitle": "Bomba Estereo y DJ Snake - Quiero (From the Motion Picture ‘Campeón Gabacho’) (Videoclip Oficial)"
+   },
+   {
+    "id": "204A08DF-1208-4DCB-9A2E-942ABA9317E7",
+    "artist": "Carlos Vives y Juanes",
+    "song": "Moster Inc.",
+    "status": "done",
+    "progress": 1,
+    "videoTitle": "Carlos Vives y Juanes - Moster Inc. (Videoclip Oficial)"
+   },
+   {
+    "id": "47D22C22-1535-411A-8181-AED12824D211",
+    "artist": "Ozuna y De La Rose",
+    "song": "Malas Decisiones",
+    "status": "done",
+    "progress": 1,
+    "videoTitle": "Ozuna y De La Rose - Malas Decisiones (Videoclip Oficial)"
+   },
+   {
+    "id": "B4E92DC3-EC30-4E5E-A736-CDB827F6E8FC",
+    "artist": "21 Savage",
+    "song": "Don’t Come Come Out The House",
+    "status": "notFound",
+    "progress": 0,
+    "message": "Aún no se ha encontrado ningún vídeo"
+   },
+   {
+    "id": "0628A455-4357-4211-B9A2-8AEEFD4E73EB",
+    "artist": "Slayyyter",
+    "song": "Nekromantik",
+    "status": "pending",
+    "progress": 0,
+    "album": "Wor$t man in America"
+   },
+   {
+    "id": "BA0B7CF5-0BBC-4BA7-9E11-5C3D9A9EE0D5",
+    "artist": "LISA",
+    "song": "Christmas Came Early This Year",
+    "status": "done",
+    "progress": 1,
+    "videoTitle": "LISA - Christmas Came Early This Year (Videoclip Oficial)"
+   }
+  ],
+  "state": "finished",
+  "attempts": 0
+ }
+]

@@ -12,7 +12,7 @@ symlinks = {"Applications": "/Applications"}
 icon = os.path.join(app, "Contents", "Resources", "AppIcon.icns")
 
 background = defines["background"]  # noqa: F821
-window_rect = ((200, 140), (655, 395))
+window_rect = ((200, 140), (655, 423))  # 395 content + title bar
 default_view = "icon-view"
 show_status_bar = False
 show_tab_view = False
