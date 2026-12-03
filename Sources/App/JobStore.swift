@@ -253,8 +253,10 @@ final class JobStore: ObservableObject {
             queues[jobID] = q
             return
         }
+        // Release days that already ran start the new songs right away.
+        // Unscheduled / scheduled ones download them at their time (or with Download Now).
         let alreadyRan = j.state == .finished || j.state == .retrying
-        if force || (alreadyRan && j.date <= Date()) { run(jobID) }
+        if alreadyRan { run(jobID) }
     }
 
     // MARK: Running

@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -51,3 +54,15 @@ jobs:
         with:
           name: dmg-window
           path: build/dmg-window.png
+
+      - name: Publish build to the dist branch
+        if: hashFiles('build/Friday Drop.dmg') != ''
+        run: |
+          mkdir dist
+          cp "build/Friday Drop.dmg" dist/
+          cp build/dmg-window.png dist/ 2>/dev/null || true
+          cd dist
+          git init -q -b dist
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Build ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dist

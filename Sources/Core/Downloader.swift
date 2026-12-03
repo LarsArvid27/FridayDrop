@@ -41,6 +41,17 @@ enum SearchResult {
     case failed(String)
 }
 
+/// Thread-safe holder for what yt-dlp prints while downloading.
+final class DownloadBox {
+    private let lock = NSLock()
+    private var meta = VideoMeta()
+    private var file: String? = nil
+
+    func setMeta(_ m: VideoMeta) { lock.lock(); meta = m; lock.unlock() }
+    func setFile(_ f: String) { lock.lock(); file = f; lock.unlock() }
+    func read() -> (VideoMeta, String?) { lock.lock(); defer { lock.unlock() }; return (meta, file) }
+}
+
 enum Downloader {
     static func field(_ s: Substring?) -> String? {
         guard let s else { return nil }
@@ -119,27 +130,23 @@ enum Downloader {
         if let ff = opts.ffmpeg { args += ["--ffmpeg-location", ff] }
         args.append(url)
 
-        var meta = VideoMeta()
-        var file: String? = nil
-        let lock = NSLock()
+        let box = DownloadBox()
         let r = await Shell.run(opts.ytdlp, args, jobID: jobID, environment: Tools.environment) { line in
             if line.hasPrefix("PROG\t") {
                 let pct = line.dropFirst(5).trimmingCharacters(in: CharacterSet(charactersIn: " %"))
                 if let v = Double(pct) { onProgress(min(1, max(0, v / 100))) }
             } else if line.hasPrefix("META\t") {
                 let p = line.split(separator: "\t", omittingEmptySubsequences: false)
-                lock.lock()
-                meta = VideoMeta(uploadDate: p.count > 1 ? field(p[1]) : nil,
-                                 title: p.count > 2 ? field(p[2]) : nil,
-                                 channel: p.count > 3 ? field(p[3]) : nil,
-                                 id: p.count > 4 ? field(p[4]) : nil)
-                lock.unlock()
+                box.setMeta(VideoMeta(uploadDate: p.count > 1 ? field(p[1]) : nil,
+                                      title: p.count > 2 ? field(p[2]) : nil,
+                                      channel: p.count > 3 ? field(p[3]) : nil,
+                                      id: p.count > 4 ? field(p[4]) : nil))
             } else if line.hasPrefix("FILE\t") {
-                lock.lock(); file = String(line.dropFirst(5)).trimmed; lock.unlock()
+                box.setFile(String(line.dropFirst(5)).trimmed)
             }
         }
         if r.killed { return .cancelled }
-        lock.lock(); let m = meta; let f = file; lock.unlock()
+        let (m, f) = box.read()
         if r.status == 0 { return .success(file: f, meta: m) }
         if isUpcoming(r.stderr + r.stdout) { return .upcoming }
         return .failed(friendlyError(r.stderr.isEmpty ? r.stdout : r.stderr))

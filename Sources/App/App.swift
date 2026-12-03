@@ -91,9 +91,13 @@ struct MenuBarView: View {
             openWindow(id: "main")
             NSApp.activate(ignoringOtherApps: true)
         }
-        Button(L("Settings…", "Ajustes…")) {
-            NSApp.activate(ignoringOtherApps: true)
-            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        if #available(macOS 14.0, *) {
+            SettingsLink { Text(L("Settings…", "Ajustes…")) }
+        } else {
+            Button(L("Settings…", "Ajustes…")) {
+                NSApp.activate(ignoringOtherApps: true)
+                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+            }
         }
         Divider()
         Button(L("Quit (scheduled downloads won't run)", "Salir (las descargas programadas no se harán)")) {
