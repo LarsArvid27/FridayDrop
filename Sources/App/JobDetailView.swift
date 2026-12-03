@@ -53,6 +53,15 @@ struct JobDetailView: View {
                     .help(L("Add songs", "Añadir canciones"))
                 }
             }
+            .onAppear {
+                // CI only: open a sheet so it can be screenshotted.
+                switch ProcessInfo.processInfo.environment["FRIDAYDROP_OPEN"] {
+                case "edit": editItem = job.items.last
+                case "add": showingAdd = true
+                case "list": showingEditList = true
+                default: break
+                }
+            }
             .sheet(isPresented: $showingAdd) {
                 LocalizedRoot {
                     AddSongsSheet { items in store.addItems(items, to: jobID) }
@@ -152,7 +161,9 @@ struct JobDetailView: View {
                     .foregroundStyle(.secondary)
             case .running, .finished:
                 if job.pendingCount > 0 {
-                    Label(fmt(L("%@ new or changed, not downloaded yet", "%@ nuevas o cambiadas, aún sin descargar"), String(job.pendingCount)),
+                    Label(job.pendingCount == 1
+                          ? L("1 song not downloaded yet", "1 canción sin descargar")
+                          : fmt(L("%@ songs not downloaded yet", "%@ canciones sin descargar"), String(job.pendingCount)),
                           systemImage: "sparkles")
                         .foregroundStyle(Brand.purple)
                 } else {
