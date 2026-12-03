@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swiftc --version
+
+      - name: Self-test (list parser, matcher, save file)
+        run: |
+          mkdir -p build
+          swiftc -swift-version 5 Sources/Core/*.swift Tests/main.swift -o build/selftest
+          ./build/selftest
+
+      - name: Build app and installer
+        run: |
+          if [ -d Sources/App ]; then
+            ./scripts/build.sh
+          else
+            echo "No app sources yet"
+          fi
+
+      - name: Upload installer
+        if: hashFiles('build/Friday Drop.dmg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: FridayDrop-dmg
+          path: build/Friday Drop.dmg
+
+      - name: Upload screenshot of installer window
+        if: hashFiles('build/dmg-window.png') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmg-window
+          path: build/dmg-window.png

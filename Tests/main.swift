@@ -1,0 +1,111 @@
+import Foundation
+
+// Run by CI: swiftc Sources/Core/*.swift Tests/main.swift -o selftest && ./selftest
+
+var failures = 0
+func check(_ cond: Bool, _ msg: String) {
+    if cond { print("  ok   \(msg)") } else { print("  FAIL \(msg)"); failures += 1 }
+}
+
+UserDefaults.standard.set("english", forKey: "language")
+
+let list = """
+Cano — “No tiene sentido” — Single
+Carmen Lancho — “Depredador Natural” — Single
+Alleh — “CUANDO SEA GRANDE” — Álbum - foco: muy rápido
+Luis R Conriquez ft. Oswaldo NR — “YTLS” — Single
+Bomba Estereo y DJ Snake — “Quiero (From the Motion Picture ‘Campeón Gabacho’)” — Single
+Carlos Vives y Juanes - Moster Inc. — Single
+Ozuna y De La Rose - Malas Decisiones\u{0020}
+21 Savage — “Don’t Come Come Out The House” — Álbum
+Slayyyter — “Wor$t man in America” — Álbum
+LISA — “Christmas Came Early This Year” — Single
+Rocío Jurado — “Rocío Jurado en Directo” — Álbum
+Pink Floyd — “Dogs (Early version, Rough mix)” — Single
+Bruce Springsteen & The E Street Band — “Live at Tower Theater, Philly 1975” — Álbum
+Lacuei — La Positiva — Single
+NAZZZ — me imagino — Single
+KG970 - RELOAD
+"""
+
+print("Parsing the example list:")
+let items = SongItem.parse(list)
+for i in items { print("    [\(i.artist)] [\(i.song)] album=[\(i.album ?? "")] link=[\(i.manualURL ?? "")]") }
+check(items.count == 16, "16 songs parsed (got \(items.count))")
+func item(_ artist: String) -> SongItem? { items.first { $0.artist == artist } }
+check(item("Cano")?.song == "No tiene sentido", "Cano quotes and Single removed")
+check(item("Alleh")?.song == "muy rápido" && item("Alleh")?.album == "CUANDO SEA GRANDE", "foco: works")
+check(item("Luis R Conriquez ft. Oswaldo NR")?.song == "YTLS", "ft. artist")
+check(item("Bomba Estereo y DJ Snake")?.song == "Quiero (From the Motion Picture ‘Campeón Gabacho’)", "inner quotes kept")
+check(item("Carlos Vives y Juanes")?.song == "Moster Inc.", "mixed separators")
+check(item("Ozuna y De La Rose")?.song == "Malas Decisiones", "no tag")
+check(item("21 Savage")?.song == "Don’t Come Come Out The House", "apostrophe kept")
+check(item("Slayyyter")?.song == "Wor$t man in America", "$ kept")
+check(item("Lacuei")?.song == "La Positiva", "no quotes")
+check(item("KG970")?.song == "RELOAD", "short line")
+
+print("Focus variants:")
+let variants = [
+    "Slayyyter — “Wor$t man in America” — Álbum - Focus: Nekromantik",
+    "Slayyyter — “Wor$t man in America” — Álbum | FOCO: Nekromantik",
+    "Slayyyter - Wor$t man in America (Focus: Nekromantik)",
+    "Slayyyter\tWor$t man in America\tfoco: Nekromantik",
+    "1. Slayyyter – Wor$t man in America – Album – Foco : “Nekromantik”",
+]
+for v in variants {
+    let p = SongItem.parseLine(v)
+    check(p?.artist == "Slayyyter" && p?.song == "Nekromantik" && p?.album == "Wor$t man in America",
+          "\(v) → [\(p?.artist ?? "nil")] [\(p?.song ?? "")] album=[\(p?.album ?? "")]")
+}
+
+print("Links:")
+let l = SongItem.parseLine("Rosalía - Berghain https://www.youtube.com/watch?v=abcdefghijk&t=3")
+check(l?.song == "Berghain" && l?.manualURL?.contains("abcdefghijk") == true, "link split off")
+check(SongItem.youTubeID(from: "https://youtu.be/abcdefghijk?si=x") == "abcdefghijk", "youtu.be")
+check(SongItem.youTubeID(from: "https://www.youtube.com/shorts/abcdefghijk") == "abcdefghijk", "shorts")
+
+print("Round trip (edit as text):")
+for i in items + variants.compactMap({ SongItem.parseLine($0) }) {
+    let back = SongItem.parseLine(i.asLine)
+    check(back.map { $0.sameSong(as: i) } == true, "\(i.asLine)")
+}
+
+print("Matcher:")
+let cands = [
+    Candidate(id: "aaaaaaaaaaa", title: "Slayyyter - Nekromantik (Lyric Video)", channel: "Slayyyter", duration: 180, index: 0),
+    Candidate(id: "bbbbbbbbbbb", title: "Nekromantik", channel: "Slayyyter - Topic", duration: 180, index: 1),
+    Candidate(id: "ccccccccccc", title: "Slayyyter - Nekromantik (Official Music Video)", channel: "Slayyyter", duration: 200, index: 2),
+    Candidate(id: "ddddddddddd", title: "Nekromantik cover", channel: "Random Guy", duration: 200, index: 3),
+]
+let pick = Matcher.choose(cands, artist: "Slayyyter", song: "Nekromantik")
+check(pick.clip?.candidate.id == "ccccccccccc", "official video chosen (\(pick.clip?.candidate.title ?? "none"))")
+check(pick.alternative?.candidate.id == "bbbbbbbbbbb", "topic audio as stand-in")
+
+let cands2 = [
+    Candidate(id: "eeeeeeeeeee", title: "Cano - No Tiene Sentido", channel: "Cano", duration: 190, index: 0),
+    Candidate(id: "fffffffffff", title: "Cano - No Tiene Sentido (Visualizer)", channel: "Cano", duration: 190, index: 1),
+]
+check(Matcher.choose(cands2, artist: "Cano", song: "No tiene sentido").clip?.candidate.id == "eeeeeeeeeee", "plain upload on artist channel is the clip")
+let cands3 = [
+    Candidate(id: "ggggggggggg", title: "Alleh - Muy Rapido (Visualizer)", channel: "Alleh", duration: 190, index: 0),
+]
+let p3 = Matcher.choose(cands3, artist: "Alleh", song: "muy rápido")
+check(p3.clip == nil && p3.alternative?.candidate.id == "ggggggggggg", "visualizer only → stand-in, accents ignored")
+let cands4 = [
+    Candidate(id: "hhhhhhhhhhh", title: "Bomba Estéreo, DJ Snake - Quiero (Video Oficial)", channel: "BombaEstereoVEVO", duration: 200, index: 0),
+]
+check(Matcher.choose(cands4, artist: "Bomba Estereo y DJ Snake", song: "Quiero (From the Motion Picture ‘Campeón Gabacho’)").clip != nil, "movie subtitle ignored")
+
+print("Old save file:")
+let oldJSON = """
+[{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]
+"""
+let jobs = try? JobCoding.decoder().decode([ReleaseJob].self, from: Data(oldJSON.utf8))
+check(jobs?.first?.items.first?.status == .done, "old jobs.json loads")
+if let jobs, let data = try? JobCoding.encoder().encode(jobs) {
+    let again = try? JobCoding.decoder().decode([ReleaseJob].self, from: data)
+    check(again?.first?.date == jobs.first?.date, "save/load round trip")
+}
+
+print(failures == 0 ? "\nALL TESTS PASSED" : "\n\(failures) TEST(S) FAILED")
+exit(failures == 0 ? 0 : 1)
