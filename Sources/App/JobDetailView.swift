@@ -23,12 +23,14 @@ struct JobDetailView: View {
             VStack(spacing: 0) {
                 header(job)
                     .fixedSize(horizontal: false, vertical: true)
+                    .debugFrame("header")
                 Divider()
                 if job.items.isEmpty {
                     emptySongs
                 } else {
                     songList(job)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .debugFrame("songs")
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

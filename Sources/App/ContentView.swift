@@ -28,6 +28,7 @@ struct ContentView: View {
                 }
             }
             .listStyle(.sidebar)
+            .debugFrame("sidebar")
             .navigationSplitViewColumnWidth(min: 230, ideal: 260)
             .toolbar {
                 ToolbarItem {
@@ -44,6 +45,7 @@ struct ContentView: View {
                 if !store.toolsReady {
                     SetupCard()
                         .fixedSize(horizontal: false, vertical: true)
+                        .debugFrame("setup")
                         .padding([.horizontal, .top], 16)
                 }
                 if let id = selection, store.job(id) != nil {
@@ -56,7 +58,9 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .debugFrame("detail")
         }
+        .debugFrame("split")
         .onAppear {
             if selection == nil {
                 selection = store.nextScheduled?.id ?? store.sortedJobs.first?.id
