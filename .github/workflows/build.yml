@@ -28,6 +28,16 @@ jobs:
             echo "No app sources yet"
           fi
 
+      - name: Screenshot installer window
+        continue-on-error: true
+        if: hashFiles('build/Friday Drop.dmg') != ''
+        run: |
+          hdiutil attach "build/Friday Drop.dmg"
+          open "/Volumes/Friday Drop"
+          sleep 6
+          screencapture -x build/dmg-window.png
+          hdiutil detach "/Volumes/Friday Drop" || true
+
       - name: Upload installer
         if: hashFiles('build/Friday Drop.dmg') != ''
         uses: actions/upload-artifact@v4
