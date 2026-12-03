@@ -75,10 +75,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 6
         run: |
-          mkdir -p "$HOME/Library/Application Support/FridayDrop/bin"
-          curl -sL -o "$HOME/Library/Application Support/FridayDrop/bin/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
-          chmod +x "$HOME/Library/Application Support/FridayDrop/bin/yt-dlp"
-          brew install deno >/dev/null 2>&1 || true
+          brew uninstall --ignore-dependencies ffmpeg >/dev/null 2>&1 || true
           swiftc -swift-version 5 Sources/Core/*.swift Tests/live/main.swift -o build/livetest
           ./build/livetest | tee build/live.txt
 

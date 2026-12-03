@@ -111,9 +111,33 @@ enum Tools {
         try place(f, as: "yt-dlp")
     }
 
+    /// Tries several download sources until one gives a working ffmpeg (evermeet.cx stopped working in 2026).
     static func installFFmpeg() async throws {
-        try await installFromZip(URL(string: "https://evermeet.cx/ffmpeg/getrelease/zip")!, binary: "ffmpeg")
-        try? await installFromZip(URL(string: "https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip")!, binary: "ffprobe")
+        #if arch(arm64)
+        let arch = "arm64"
+        #else
+        let arch = "amd64"
+        #endif
+        let riedl = "https://ffmpeg.martin-riedl.de/redirect/latest/macos/\(arch)"
+        let sources: [(ffmpeg: String, ffprobe: String)] = [
+            ("\(riedl)/release/ffmpeg.zip", "\(riedl)/release/ffprobe.zip"),
+            ("\(riedl)/snapshot/ffmpeg.zip", "\(riedl)/snapshot/ffprobe.zip"),
+            ("https://evermeet.cx/ffmpeg/get/zip", "https://evermeet.cx/ffmpeg/get/ffprobe/zip"),
+            ("https://evermeet.cx/ffmpeg/getrelease/zip", "https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip"),
+        ]
+        var lastError: Error = ToolError.missing("ffmpeg")
+        for src in sources {
+            do {
+                try await installFromZip(URL(string: src.ffmpeg)!, binary: "ffmpeg")
+                let check = await Shell.run(binDir.appendingPathComponent("ffmpeg").path, ["-version"])
+                guard check.status == 0 else { throw ToolError.missing("ffmpeg") }
+                try? await installFromZip(URL(string: src.ffprobe)!, binary: "ffprobe")
+                return
+            } catch {
+                lastError = error
+            }
+        }
+        throw lastError
     }
 
     static func installDeno() async throws {
