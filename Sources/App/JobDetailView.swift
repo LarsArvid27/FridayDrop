@@ -22,13 +22,16 @@ struct JobDetailView: View {
         if let job = store.job(jobID) {
             VStack(spacing: 0) {
                 header(job)
+                    .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 if job.items.isEmpty {
                     emptySongs
                 } else {
                     songList(job)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .toolbar {
                 ToolbarItemGroup {
                     Button {

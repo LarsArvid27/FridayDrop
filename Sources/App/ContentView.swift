@@ -43,6 +43,7 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 if !store.toolsReady {
                     SetupCard()
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding([.horizontal, .top], 16)
                 }
                 if let id = selection, store.job(id) != nil {
@@ -54,6 +55,7 @@ struct ContentView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .onAppear {
             if selection == nil {

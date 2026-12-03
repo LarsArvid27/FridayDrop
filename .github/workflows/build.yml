@@ -52,6 +52,13 @@ jobs:
           sleep 10
           screencapture -x build/app-window.png
           osascript -e 'tell application "Friday Drop" to quit' || true
+          sleep 3
+          python3 -c "import json;d=json.load(open('Tests/sample-jobs.json'));d[0]['items']=d[0]['items'][:3];json.dump(d,open('$HOME/Library/Application Support/FridayDrop/jobs.json','w'))"
+          defaults write app.fridaydrop.FridayDrop language english
+          open "build/Friday Drop.app"
+          sleep 8
+          screencapture -x build/app-window-short.png
+          osascript -e 'tell application "Friday Drop" to quit' || true
 
       - name: Live YouTube search check (informational)
         continue-on-error: true
@@ -83,7 +90,7 @@ jobs:
         run: |
           mkdir dist
           cp "build/Friday Drop.dmg" dist/
-          cp build/dmg-window.png build/app-window.png build/live.txt dist/ 2>/dev/null || true
+          cp build/dmg-window.png build/app-window.png build/app-window-short.png build/live.txt dist/ 2>/dev/null || true
           cd dist
           git init -q -b dist
           git add -A

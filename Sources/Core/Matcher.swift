@@ -28,6 +28,58 @@ enum Matcher {
         var score: Double
         var fuzzy: Bool
         var kind: VideoKind
+        /// Uploaded by the artist (own channel, VEVO or "Artist - Topic").
+        var ownChannel: Bool = true
+    }
+
+    /// Every name in the credit: "Bad Bunny & Ozuna ft. X" → ["badbunny", "ozuna", "x"].
+    static func artistNames(_ artist: String) -> [String] {
+        let parts = artist.replacingRegex(#"\s*(,|&|\+|\bx\b|\by\b|\band\b|\bwith\b|\bcon\b|\bft\.?|\bfeat\.?|\bfeaturing\b|\bvs\.?)\s*"#, with: "|")
+            .components(separatedBy: "|")
+        var names = parts.map { compact($0) }.filter { !$0.isEmpty }
+        let whole = compact(artist)
+        if !whole.isEmpty { names.append(whole) }
+        return names
+    }
+
+    /// True for "Ozuna", "OzunaVEVO", "Ozuna Official", "Ozuna - Topic"; false for "Ozo Vibes Daily" or "Bad Bunny jr".
+    static func isOwnChannel(_ channel: String, artist: String) -> Bool {
+        var ch = channel.lowercased()
+        for suffix in [" - topic", "- topic", " topic"] where ch.hasSuffix(suffix) { ch = String(ch.dropLast(suffix.count)) }
+        let cc = compact(ch)
+        if cc.isEmpty { return false }
+        var variants = [cc]
+        for suffix in ["vevo", "official", "oficial", "music", "musica", "tv", "channel", "oficialtv", "officialtv"] where cc.hasSuffix(suffix) && cc.count > suffix.count + 1 {
+            variants.append(String(cc.dropLast(suffix.count)))
+        }
+        for prefix in ["official", "oficial"] where cc.hasPrefix(prefix) && cc.count > prefix.count + 1 {
+            variants.append(String(cc.dropFirst(prefix.count)))
+        }
+        let names = Set(artistNames(artist))
+        return variants.contains { names.contains($0) }
+    }
+
+    /// When the song name in the list has a typo, the spelling used in the video title ("Moster Inc." → "Monster Inc.").
+    static func correctedName(song: String, title: String) -> String? {
+        let core = coreSong(song)
+        let target = compact(core)
+        guard !target.isEmpty else { return nil }
+        var t = title
+        if let r = t.range(of: " - ") ?? t.range(of: " – ") ?? t.range(of: " — ") { t = String(t[r.upperBound...]) }
+        t = t.replacingRegex(#"\s*[\(\[][^\)\]]*[\)\]]"#, with: "")
+        let tokens = t.split(separator: " ").map(String.init).filter { !compact($0).isEmpty }
+        let n = max(1, words(core).count)
+        var best: (Int, String)? = nil
+        for len in max(1, n - 1)...(n + 1) where len <= tokens.count {
+            for start in 0...(tokens.count - len) {
+                let cand = tokens[start..<(start + len)].joined(separator: " ")
+                let d = editDistance(Array(compact(cand)), Array(target))
+                if best == nil || d < best!.0 { best = (d, cand) }
+            }
+        }
+        guard let found = best, found.0 > 0, found.0 <= allowedEdits(target.count) else { return nil }
+        let cleaned = found.1.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”«»'‘’|,").union(.whitespaces))
+        return cleaned.isEmpty ? nil : cleaned
     }
 
     /// Minimum score for a candidate to count as the song at all.
@@ -182,12 +234,9 @@ enum Matcher {
         if artistScore < 0.5 { return nil }
 
         var k = kind(of: c)
-        // A plain "Artist - Song" upload on the artist's own / VEVO channel is normally the videoclip.
-        if k == .video {
-            let chc = compact(c.channel)
-            let own = artistInChannel >= 0.99 || chc.hasSuffix("vevo")
-            if !own { k = .other }
-        }
+        let own = isOwnChannel(c.channel, artist: artist)
+        // A plain "Artist - Song" upload is only the videoclip on the artist's own / VEVO channel.
+        if k == .video && !own { k = .other }
 
         var score = sm * 0.5 + artistScore * 0.3
         switch k {
@@ -198,7 +247,7 @@ enum Matcher {
         case .lyric: score += 0.05
         case .other: score += 0.1
         }
-        if c.channel.lowercased().hasSuffix("vevo") { score += 0.05 }
+        if own { score += 0.3 } else if k.isVideoclip { score -= 0.2 }
         // Extra words in the title (remix, versions…) that the song doesn't have.
         for extra in ["remix", "version", "versión", "acoustic", "acustico", "live", "en vivo", "edit", "mix", "sessions", "session"] {
             let e = " " + norm(extra) + " "
@@ -206,7 +255,7 @@ enum Matcher {
         }
         score -= Double(c.index) * 0.01
         if score < threshold { return nil }
-        return Result(score: score, fuzzy: fuzzy, kind: k)
+        return Result(score: score, fuzzy: fuzzy, kind: k, ownChannel: own)
     }
 
     struct Pick {

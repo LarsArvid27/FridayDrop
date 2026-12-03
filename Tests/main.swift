@@ -96,6 +96,27 @@ let cands4 = [
 ]
 check(Matcher.choose(cands4, artist: "Bomba Estereo y DJ Snake", song: "Quiero (From the Motion Picture ‘Campeón Gabacho’)").clip != nil, "movie subtitle ignored")
 
+print("Channels and typos (from real searches):")
+check(Matcher.isOwnChannel("OzunaVEVO", artist: "Ozuna y De La Rose"), "VEVO channel is own")
+check(Matcher.isOwnChannel("De La Rose", artist: "Ozuna y De La Rose"), "featured artist channel is own")
+check(!Matcher.isOwnChannel("Ozo Vibes Daily", artist: "Ozuna y De La Rose"), "fan channel is not own")
+check(!Matcher.isOwnChannel("Bad Bunny jr", artist: "Bad Bunny"), "look-alike channel is not own")
+check(Matcher.isOwnChannel("Slayyyter - Topic", artist: "Slayyyter"), "Topic channel is own")
+check(Matcher.isOwnChannel("BombaEstereoVEVO", artist: "Bomba Estereo y DJ Snake"), "VEVO with spaces")
+let fans = [
+    Candidate(id: "iiiiiiiiiii", title: "Ozuna - Malas Decisiones (Official Music Video)", channel: "Ozo Vibes Daily", duration: 200, index: 0),
+    Candidate(id: "jjjjjjjjjjj", title: "Ozuna, De La Rose - Malas Decisiones (Video Oficial)", channel: "Ozuna", duration: 200, index: 1),
+]
+check(Matcher.choose(fans, artist: "Ozuna y De La Rose", song: "Malas Decisiones").clip?.candidate.id == "jjjjjjjjjjj", "artist channel beats fan re-upload")
+let fake = [
+    Candidate(id: "kkkkkkkkkkk", title: "Bad bunny  dtmf  video official", channel: "Bad Bunny jr", duration: 240, index: 0),
+    Candidate(id: "lllllllllll", title: "BAD BUNNY - DtMF (Visualizer) | DeBÍ TiRAR MáS FOToS", channel: "Bad Bunny", duration: 240, index: 1),
+]
+let pf = Matcher.choose(fake, artist: "Bad Bunny", song: "DtMF")
+check(pf.clip?.result.ownChannel == false, "fan 'official' flagged as not own (\(pf.clip?.candidate.channel ?? "none"))")
+check(Matcher.correctedName(song: "Moster Inc.", title: "Carlos Vives, Juanes - Monster Inc. (Official Audio)") == "Monster Inc.", "typo corrected: \(Matcher.correctedName(song: "Moster Inc.", title: "Carlos Vives, Juanes - Monster Inc. (Official Audio)") ?? "nil")")
+check(Matcher.correctedName(song: "Nekromantik", title: "Slayyyter - nekromantik! (Official Video)") == nil, "no correction when only punctuation differs")
+
 print("Old save file:")
 let oldJSON = """
 [{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]

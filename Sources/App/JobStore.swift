@@ -365,14 +365,11 @@ final class JobStore: ObservableObject {
 
         case .found(let clip, let alternative, let upcomingClip):
             if let clip {
-                var note: String? = nil
-                if clip.result.fuzzy {
-                    note = fmt(L("Name didn't match exactly. Found “%@”, check it's the right one",
-                                 "El nombre no coincidía exactamente. Se encontró «%@», comprueba que es el correcto"), clip.candidate.title)
-                }
+                let (notes, named) = matchNotes(clip, item: item, jobID: jobID, itemID: itemID)
+                let note: String? = notes.isEmpty ? nil : notes.joined(separator: " · ")
                 mutateItem(jobID, itemID, save: false) { $0.status = .downloading; $0.videoID = clip.candidate.id; $0.videoTitle = clip.candidate.title }
                 let outcome = await Downloader.download(url: "https://www.youtube.com/watch?v=\(clip.candidate.id)", folder: folder,
-                                                        baseName: item.fileBaseName, opts: opts, jobID: jobID,
+                                                        baseName: named.fileBaseName, opts: opts, jobID: jobID,
                                                         onProgress: progressHandler(jobID, itemID))
                 if case .upcoming = outcome {
                     await standIn(alternative, jobID: jobID, itemID: itemID, item: item, folder: folder, opts: opts,
@@ -395,6 +392,28 @@ final class JobStore: ObservableObject {
         }
     }
 
+    /// Notes about the match, and the song renamed if the list had a typo.
+    private func matchNotes(_ pick: Matcher.Pick, item: SongItem, jobID: UUID, itemID: UUID) -> ([String], SongItem) {
+        var notes: [String] = []
+        var named = item
+        if pick.result.fuzzy {
+            if let fixed = Matcher.correctedName(song: item.song, title: pick.candidate.title), fixed != item.song {
+                notes.append(fmt(L("Name corrected from “%@” to “%@” to match the video",
+                                   "Nombre corregido de «%@» a «%@» según el vídeo"), item.song, fixed))
+                named.song = fixed
+                mutateItem(jobID, itemID) { $0.song = fixed }
+            } else {
+                notes.append(fmt(L("Name didn't match exactly. Found “%@”, check it's the right one",
+                                   "El nombre no coincidía exactamente. Se encontró «%@», comprueba que es el correcto"), pick.candidate.title))
+            }
+        }
+        if !pick.result.ownChannel && !pick.candidate.channel.isEmpty {
+            notes.append(fmt(L("Uploaded by “%@”, not the artist's channel. Check it's official.",
+                               "Subido por «%@», no es el canal del artista. Comprueba que es oficial."), pick.candidate.channel))
+        }
+        return (notes, named)
+    }
+
     /// No videoclip yet: download the visualizer / audio version instead.
     private func standIn(_ alt: Matcher.Pick?, jobID: UUID, itemID: UUID, item: SongItem, folder: String,
                          opts: DownloadOptions, premiere: Bool, wasTemporary: Bool, jobDate: Date) async {
@@ -412,7 +431,8 @@ final class JobStore: ObservableObject {
             return
         }
         let kindLabel = alt.result.kind.label
-        let note: String
+        let (extraNotes, named) = matchNotes(alt, item: item, jobID: jobID, itemID: itemID)
+        var note: String
         if premiere {
             note = fmt(L("The videoclip premieres later. Downloaded the %@ for now",
                          "El videoclip se estrena más tarde. De momento se ha descargado %@"), kindLabel)
@@ -421,9 +441,10 @@ final class JobStore: ObservableObject {
         } else {
             note = L("No videoclip found. Downloaded the audio version with the cover", "No hay videoclip. Se ha descargado la versión con la portada")
         }
+        if !extraNotes.isEmpty { note += " · " + extraNotes.joined(separator: " · ") }
         mutateItem(jobID, itemID, save: false) { $0.status = .downloading; $0.videoID = alt.candidate.id; $0.videoTitle = alt.candidate.title }
         let outcome = await Downloader.download(url: "https://www.youtube.com/watch?v=\(alt.candidate.id)", folder: folder,
-                                                baseName: item.fileBaseName, opts: opts, jobID: jobID,
+                                                baseName: named.fileBaseName, opts: opts, jobID: jobID,
                                                 onProgress: progressHandler(jobID, itemID))
         apply(outcome, jobID: jobID, itemID: itemID, note: note, temporary: premiere, checkAge: true, jobDate: jobDate)
     }
