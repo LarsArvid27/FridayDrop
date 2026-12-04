@@ -14,7 +14,7 @@ enum Prefs {
             "language": "system",
             "defaultFolder": fallbackFolder,
             "datedSubfolder": true,
-            "maxHeight": 1080,
+            "maxHeight": 0,
             "preferH264": true,
             "defaultWeekday": 6,   // Friday (Sunday = 1)
             "defaultHour": 7,
@@ -27,6 +27,12 @@ enum Prefs {
             "autoUpdate": true,
             "cookiesBrowser": ""
         ])
+        // 1.1.4: best quality + H.264 conversion becomes the standard.
+        if !d.bool(forKey: "migratedBestQuality") {
+            d.set(0, forKey: "maxHeight")
+            d.set(true, forKey: "preferH264")
+            d.set(true, forKey: "migratedBestQuality")
+        }
     }
 
     static var defaultFolder: String {

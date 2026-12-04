@@ -123,6 +123,28 @@ check(pf.clip == nil || pf.clip?.result.ownChannel == false, "fan 'official' not
 check(Matcher.correctedName(song: "Moster Inc.", title: "Carlos Vives, Juanes - Monster Inc. (Official Audio)") == "Monster Inc.", "typo corrected: \(Matcher.correctedName(song: "Moster Inc.", title: "Carlos Vives, Juanes - Monster Inc. (Official Audio)") ?? "nil")")
 check(Matcher.correctedName(song: "Nekromantik", title: "Slayyyter - nekromantik! (Official Video)") == nil, "no correction when only punctuation differs")
 
+print("Different song by the same artist:")
+let wrongName = [
+    Candidate(id: "mmmmmmmmmmm", title: "Ozuna - Malas Decisiones (Official Music Video)", channel: "Ozo Vibes Daily", duration: 200, index: 0),
+    Candidate(id: "nnnnnnnnnnn", title: "Ozuna x De La Rose - Malas Ideas (Video Oficial)", channel: "Ozuna", duration: 200, index: 1),
+    Candidate(id: "ooooooooooo", title: "Ozuna - Malas Noches (Video Oficial)", channel: "Ozuna", duration: 200, index: 2),
+]
+let wn = Matcher.choose(wrongName, artist: "Ozuna y De La Rose", song: "Malas Decisiones")
+check(wn.clip.map { $0.candidate.id != "nnnnnnnnnnn" && $0.candidate.id != "ooooooooooo" } ?? true, "a different song by the same artists is never taken")
+let solo = Matcher.choose([wrongName[2]], artist: "Ozuna y De La Rose", song: "Malas Decisiones")
+check(solo.clip == nil, "a video without the featured artist isn't taken")
+
+print("Long songs and stand-ins:")
+let dogs = [Candidate(id: "ppppppppppp", title: "Pink Floyd - Dogs (Early version, Rough mix) [Official Audio]", channel: "Pink Floyd", duration: 1050, index: 0)]
+check(Matcher.choose(dogs, artist: "Pink Floyd", song: "Dogs (Early version, Rough mix)").alternative != nil, "a 17-minute song is not skipped")
+let album = [Candidate(id: "qqqqqqqqqqq", title: "Pink Floyd - Animals (Full Album)", channel: "Pink Floyd", duration: 2500, index: 0)]
+check(Matcher.choose(album, artist: "Pink Floyd", song: "Dogs").alternative == nil && Matcher.choose(album, artist: "Pink Floyd", song: "Dogs").clip == nil, "a full-album upload is skipped")
+let lyricVsCover = [
+    Candidate(id: "rrrrrrrrrrr", title: "Song A", channel: "Artist X - Topic", duration: 200, index: 0),
+    Candidate(id: "sssssssssss", title: "Artist X - Song A (Lyric Video)", channel: "Artist X", duration: 200, index: 1),
+]
+check(Matcher.choose(lyricVsCover, artist: "Artist X", song: "Song A").alternative?.candidate.id == "sssssssssss", "lyric video beats the audio with the cover")
+
 print("Old save file:")
 let oldJSON = """
 [{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]

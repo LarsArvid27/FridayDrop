@@ -311,7 +311,7 @@ final class JobStore: ObservableObject {
         updateKeepAwake()
 
         let opts = DownloadOptions(ytdlp: yt, ffmpeg: Tools.ffmpeg, maxHeight: Prefs.maxHeight,
-                                   preferH264: Prefs.preferH264, cookiesBrowser: Prefs.cookiesBrowser)
+                                   convertH264: Prefs.preferH264, cookiesBrowser: Prefs.cookiesBrowser)
         let workers = Prefs.concurrency
         Task { @MainActor in
             await self.updateToolIfNeeded()
@@ -337,11 +337,19 @@ final class JobStore: ObservableObject {
         }
     }
 
+    private func convertingHandler(_ jobID: UUID, _ itemID: UUID) -> () -> Void {
+        return { [weak self] in
+            Task { @MainActor in
+                self?.mutateItem(jobID, itemID, save: false) { $0.status = .converting; $0.progress = 0 }
+            }
+        }
+    }
+
     private func progressHandler(_ jobID: UUID, _ itemID: UUID) -> (Double) -> Void {
         return { [weak self] value in
             Task { @MainActor in
                 self?.mutateItem(jobID, itemID, save: false) { it in
-                    if it.status == .downloading { it.progress = value }
+                    if it.status == .downloading || it.status == .converting { it.progress = value }
                 }
             }
         }
@@ -359,13 +367,15 @@ final class JobStore: ObservableObject {
             mutateItem(jobID, itemID, save: false) { $0.status = .downloading }
             let outcome = await Downloader.download(url: "https://www.youtube.com/watch?v=\(vid)", folder: folder,
                                                     baseName: item.fileBaseName, opts: opts, jobID: jobID,
-                                                    onProgress: progressHandler(jobID, itemID))
+                                                    onProgress: progressHandler(jobID, itemID),
+                                                onConverting: convertingHandler(jobID, itemID))
             apply(outcome, jobID: jobID, itemID: itemID, note: nil, temporary: false, checkAge: false, jobDate: jobDate)
             return
         }
 
         // 2. Search YouTube.
-        let result = await Downloader.search(artist: item.artist, song: item.searchSong, opts: opts, jobID: jobID)
+        let result = await Downloader.search(artist: item.artist, song: item.searchSong, opts: opts, jobID: jobID,
+                                             notBefore: jobDate.addingTimeInterval(-21 * 86400))
         if stopRequested.contains(jobID) {
             mutateItem(jobID, itemID) { $0.status = wasTemporary ? .waiting : .pending }
             return
@@ -395,7 +405,8 @@ final class JobStore: ObservableObject {
                 mutateItem(jobID, itemID, save: false) { $0.status = .downloading; $0.videoID = clip.candidate.id; $0.videoTitle = clip.candidate.title }
                 let outcome = await Downloader.download(url: "https://www.youtube.com/watch?v=\(clip.candidate.id)", folder: folder,
                                                         baseName: named.fileBaseName, opts: opts, jobID: jobID,
-                                                        onProgress: progressHandler(jobID, itemID))
+                                                        onProgress: progressHandler(jobID, itemID),
+                                                onConverting: convertingHandler(jobID, itemID))
                 if case .upcoming = outcome {
                     await standIn(alternative, jobID: jobID, itemID: itemID, item: item, folder: folder, opts: opts,
                                   premiere: true, wasTemporary: wasTemporary, jobDate: jobDate)
@@ -467,6 +478,8 @@ final class JobStore: ObservableObject {
                          "El videoclip se estrena más tarde. De momento se ha descargado %@"), kindLabel)
         } else if alt.result.kind == .visualizer {
             note = L("No videoclip found. Downloaded the visualizer", "No hay videoclip. Se ha descargado el visualizer")
+        } else if alt.result.kind == .lyric {
+            note = L("No videoclip found. Downloaded the lyric video", "No hay videoclip. Se ha descargado el lyric video")
         } else {
             note = L("No videoclip found. Downloaded the audio version with the cover", "No hay videoclip. Se ha descargado la versión con la portada")
         }
@@ -474,7 +487,8 @@ final class JobStore: ObservableObject {
         mutateItem(jobID, itemID, save: false) { $0.status = .downloading; $0.videoID = alt.candidate.id; $0.videoTitle = alt.candidate.title }
         let outcome = await Downloader.download(url: "https://www.youtube.com/watch?v=\(alt.candidate.id)", folder: folder,
                                                 baseName: named.fileBaseName, opts: opts, jobID: jobID,
-                                                onProgress: progressHandler(jobID, itemID))
+                                                onProgress: progressHandler(jobID, itemID),
+                                                onConverting: convertingHandler(jobID, itemID))
         apply(outcome, jobID: jobID, itemID: itemID, note: note, temporary: premiere, checkAge: true, jobDate: jobDate)
     }
 
@@ -482,6 +496,11 @@ final class JobStore: ObservableObject {
                        checkAge: Bool, jobDate: Date) {
         switch outcome {
         case .success(let file, let meta):
+            // A temporary download (fan upload / stand-in) replaced by the real one: delete the old file.
+            if let before = item(itemID, in: jobID), before.hasTemporaryFile, let old = before.filePath,
+               let file, old != file {
+                try? FileManager.default.removeItem(atPath: old)
+            }
             var notes: [String] = []
             if let note { notes.append(note) }
             if checkAge, let up = meta.uploadDate, let d = DateText.uploadDate(up),

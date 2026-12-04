@@ -84,7 +84,7 @@ struct GeneralSettings: View {
 struct DownloadSettings: View {
     @AppStorage("defaultFolder") private var folder = Prefs.fallbackFolder
     @AppStorage("datedSubfolder") private var datedSubfolder = true
-    @AppStorage("maxHeight") private var maxHeight = 1080
+    @AppStorage("maxHeight") private var maxHeight = 0
     @AppStorage("preferH264") private var preferH264 = true
     @AppStorage("concurrency") private var concurrency = 2
     @AppStorage("retryEnabled") private var retryEnabled = true
@@ -106,13 +106,17 @@ struct DownloadSettings: View {
 
             Section(L("Quality", "Calidad")) {
                 Picker(L("Maximum resolution", "Resolución máxima"), selection: $maxHeight) {
-                    Text(L("Best available", "La mejor disponible")).tag(0)
+                    Text(L("Best available (4K when there is)", "La mejor disponible (4K si hay)")).tag(0)
                     Text("2160p (4K)").tag(2160)
                     Text("1440p").tag(1440)
                     Text("1080p").tag(1080)
                     Text("720p").tag(720)
                 }
-                Toggle(L("Prefer H.264 (smoothest in Premiere and After Effects)", "Preferir H.264 (va más fluido en Premiere y After Effects)"), isOn: $preferH264)
+                Toggle(L("Convert to H.264 MP4 (for Premiere and After Effects)", "Convertir a MP4 H.264 (para Premiere y After Effects)"), isOn: $preferH264)
+                Text(L("YouTube only has H.264 up to 1080p. Higher resolutions come as VP9/AV1 and are converted with the Mac's video encoder, which takes a little longer.",
+                       "YouTube solo tiene H.264 hasta 1080p. Las resoluciones más altas vienen en VP9/AV1 y se convierten con el codificador de vídeo del Mac, lo que tarda un poco más."))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Stepper(fmt(L("Download %@ at a time", "Descargar %@ a la vez"), String(concurrency)), value: $concurrency, in: 1...4)
             }
 

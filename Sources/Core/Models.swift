@@ -1,7 +1,7 @@
 import Foundation
 
 enum ItemStatus: String, Codable {
-    case pending, searching, downloading, done, notFound, waiting, failed
+    case pending, searching, downloading, converting, done, notFound, waiting, failed
 
     init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
@@ -9,7 +9,7 @@ enum ItemStatus: String, Codable {
     }
 
     /// Currently being worked on.
-    var isActive: Bool { self == .searching || self == .downloading }
+    var isActive: Bool { self == .searching || self == .downloading || self == .converting }
 }
 
 enum JobState: String, Codable {

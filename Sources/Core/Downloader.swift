@@ -3,16 +3,15 @@ import Foundation
 struct DownloadOptions {
     var ytdlp: String
     var ffmpeg: String?
-    var maxHeight: Int        // 0 = best available
-    var preferH264: Bool
+    var maxHeight: Int        // 0 = best available (4K when there is)
+    var convertH264: Bool     // convert to H.264 MP4 for Premiere / After Effects
     var cookiesBrowser: String // "" = none
 
-    var format: String {
-        let h = maxHeight > 0 ? "[height<=\(maxHeight)]" : ""
-        if preferH264 {
-            return "bv*\(h)[vcodec^=avc1]+ba[ext=m4a]/bv*\(h)+ba/b\(h)/b"
-        }
-        return "bv*\(h)+ba/b\(h)/b"
+    /// Highest resolution first; at the same resolution prefer H.264/AAC so no conversion is needed.
+    var formatArgs: [String] {
+        let res = maxHeight > 0 ? "res:\(maxHeight)" : "res"
+        let sort = convertH264 ? "\(res),vcodec:h264,acodec:aac" : res
+        return ["-f", "bv*+ba/b", "-S", sort, "--merge-output-format", "mp4/mkv"]
     }
 
     var commonArgs: [String] {
@@ -27,6 +26,10 @@ struct VideoMeta {
     var title: String?
     var channel: String?
     var id: String?
+    var vcodec: String? = nil
+    var acodec: String? = nil
+    var height: Int? = nil
+    var duration: Double? = nil
 }
 
 enum DownloadOutcome {
@@ -84,14 +87,55 @@ enum Downloader {
         return (list, nil)
     }
 
+    /// Upload date (yyyyMMdd) of one video, or nil if YouTube doesn't say.
+    static func uploadDate(_ id: String, opts: DownloadOptions, jobID: UUID) async -> String? {
+        let args = opts.commonArgs + ["--skip-download", "--no-playlist", "--print", "%(upload_date)s",
+                                      "https://www.youtube.com/watch?v=\(id)"]
+        let r = await Shell.run(opts.ytdlp, args, jobID: jobID, environment: Tools.environment)
+        let d = r.stdout.trimmed
+        return d.count == 8 && Int(d) != nil ? d : nil
+    }
+
+    static func date(_ yyyymmdd: String) -> Date? {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMdd"
+        return f.date(from: yyyymmdd)
+    }
+
+    /// Best videoclip that passes the check: an upload not on the artist's channel
+    /// must not be older than `notBefore` (an old fan upload is never the new release).
+    static func verifiedClip(_ candidates: [Candidate], artist: String, song: String, excluded: inout Set<String>,
+                             dates: inout [String: String], notBefore: Date?, opts: DownloadOptions, jobID: UUID) async -> Matcher.Pick? {
+        for _ in 0..<6 {
+            guard let clip = Matcher.choose(candidates, artist: artist, song: song, excluding: excluded).clip else { return nil }
+            let needsCheck = !clip.result.ownChannel
+            guard needsCheck, let notBefore else { return clip }
+            let id = clip.candidate.id
+            if dates[id] == nil, let d = await uploadDate(id, opts: opts, jobID: jobID) { dates[id] = d }
+            if let d = dates[id], let uploaded = date(d) {
+                if uploaded >= notBefore { return clip }
+            } else {
+                return clip   // can't tell; keep it (it's still marked as not the artist's channel)
+            }
+            excluded.insert(id)
+        }
+        return nil
+    }
+
     /// Searches YouTube for the song and picks the videoclip (and a stand-in if there isn't one).
-    static func search(artist: String, song: String, opts: DownloadOptions, jobID: UUID, excluding: Set<String> = []) async -> SearchResult {
+    static func search(artist: String, song: String, opts: DownloadOptions, jobID: UUID,
+                       excluding: Set<String> = [], notBefore: Date? = nil) async -> SearchResult {
         let pa = Matcher.primaryArtist(artist)
         let core = Matcher.coreSong(song)
+        let allArtists = artist.replacingRegex(#"\s*(,|&|\+|\bx\b|\by\b|\band\b|\bwith\b|\bcon\b|\bft\.?|\bfeat\.?|\bfeaturing\b|\bvs\.?)\s*"#, with: " ")
         var all: [Candidate] = []
         var lastError: String? = nil
+        var excluded = excluding
+        var dates: [String: String] = [:]
 
-        for q in ["\(pa) \(core)", "\(pa) \(core) official video", "\(artist) \(song)"] {
+        let queries = ["\(pa) \(core)", "\(pa) \(core) official video", "\(artist) \(song)", "\(allArtists) video oficial"]
+        for q in queries {
             let (found, err) = await runSearch(q, count: 12, opts: opts, jobID: jobID)
             if err == "cancelled" { return .failed("cancelled") }
             if let err { lastError = err }
@@ -101,29 +145,36 @@ enum Downloader {
                 all.append(c2)
             }
             let live = all.filter { !$0.upcoming }
-            let pick = Matcher.choose(live, artist: artist, song: song, excluding: excluding)
-            if pick.clip != nil { break }
+            // Stop early only with a sure match: right name, artist's own channel.
+            if let clip = Matcher.choose(live, artist: artist, song: song, excluding: excluded).clip,
+               clip.result.ownChannel { break }
         }
 
         if all.isEmpty, let lastError { return .failed(lastError) }
 
         let available = all.filter { !$0.upcoming }
         let upcoming = all.filter { $0.upcoming }
-        let pick = Matcher.choose(available, artist: artist, song: song, excluding: excluding)
+        let clip = await verifiedClip(available, artist: artist, song: song, excluded: &excluded, dates: &dates,
+                                      notBefore: notBefore, opts: opts, jobID: jobID)
+        let alt = Matcher.choose(available, artist: artist, song: song, excluding: excluded).alternative
         let up = Matcher.choose(upcoming, artist: artist, song: song, excluding: excluding).clip
-        return .found(clip: pick.clip, alternative: pick.alternative, upcomingClip: up)
+        return .found(clip: clip, alternative: alt, upcomingClip: up)
     }
 
     static func download(url: String, folder: String, baseName: String, opts: DownloadOptions, jobID: UUID,
-                         onProgress: @escaping (Double) -> Void) async -> DownloadOutcome {
-        let template = (folder as NSString).appendingPathComponent(Tools.templateSafe(baseName) + ".%(ext)s")
+                         onProgress: @escaping (Double) -> Void,
+                         onConverting: @escaping () -> Void = {}) async -> DownloadOutcome {
+        // Download into a hidden work folder, then convert / move the result next to the others.
+        let work = (folder as NSString).appendingPathComponent(".Friday Drop work")
+        try? FileManager.default.createDirectory(atPath: work, withIntermediateDirectories: true)
+        let template = (work as NSString).appendingPathComponent(Tools.templateSafe(baseName) + ".%(ext)s")
         var args = opts.commonArgs + [
-            "--no-playlist", "--newline", "--no-part", "--force-overwrites",
-            "-f", opts.format,
-            "--merge-output-format", "mp4",
+            "--no-playlist", "--newline", "--no-part", "--force-overwrites"]
+        args += opts.formatArgs
+        args += [
             "-o", template,
             "--progress-template", "download:PROG\t%(progress._percent_str)s",
-            "--print", "before_dl:META\t%(upload_date)s\t%(title)s\t%(channel,uploader)s\t%(id)s",
+            "--print", "before_dl:META\t%(upload_date)s\t%(title)s\t%(channel,uploader)s\t%(id)s\t%(vcodec)s\t%(acodec)s\t%(height)s\t%(duration)s",
             "--print", "after_move:FILE\t%(filepath)s",
             "--no-simulate"
         ]
@@ -140,14 +191,39 @@ enum Downloader {
                 box.setMeta(VideoMeta(uploadDate: p.count > 1 ? field(p[1]) : nil,
                                       title: p.count > 2 ? field(p[2]) : nil,
                                       channel: p.count > 3 ? field(p[3]) : nil,
-                                      id: p.count > 4 ? field(p[4]) : nil))
+                                      id: p.count > 4 ? field(p[4]) : nil,
+                                      vcodec: p.count > 5 ? field(p[5]) : nil,
+                                      acodec: p.count > 6 ? field(p[6]) : nil,
+                                      height: p.count > 7 ? field(p[7]).flatMap { Int($0) } : nil,
+                                      duration: p.count > 8 ? field(p[8]).flatMap { Double($0) } : nil))
             } else if line.hasPrefix("FILE\t") {
                 box.setFile(String(line.dropFirst(5)).trimmed)
             }
         }
         if r.killed { return .cancelled }
         let (m, f) = box.read()
-        if r.status == 0 { return .success(file: f, meta: m) }
+        if r.status == 0 {
+            guard let downloaded = f, FileManager.default.fileExists(atPath: downloaded) else {
+                return .success(file: f, meta: m)
+            }
+            let ext = (downloaded as NSString).pathExtension
+            defer { _ = rmdir(work) }   // only removes it when empty (other songs may still be downloading)
+            if opts.convertH264, let ff = opts.ffmpeg,
+               !Converter.isEditFriendly(vcodec: m.vcodec, acodec: m.acodec, path: downloaded) {
+                onConverting()
+                let final = (folder as NSString).appendingPathComponent(baseName + ".mp4")
+                let err = await Converter.toH264(input: downloaded, output: final, ffmpeg: ff, height: m.height,
+                                                 duration: m.duration, acodec: m.acodec, jobID: jobID, onProgress: onProgress)
+                try? FileManager.default.removeItem(atPath: downloaded)
+                if err == "cancelled" { return .cancelled }
+                if let err { return .failed(err) }
+                return .success(file: final, meta: m)
+            }
+            let final = (folder as NSString).appendingPathComponent(baseName + "." + ext)
+            try? FileManager.default.removeItem(atPath: final)
+            do { try FileManager.default.moveItem(atPath: downloaded, toPath: final) } catch { return .success(file: downloaded, meta: m) }
+            return .success(file: final, meta: m)
+        }
         if isUpcoming(r.stderr + r.stdout) { return .upcoming }
         return .failed(friendlyError(r.stderr.isEmpty ? r.stdout : r.stderr))
     }

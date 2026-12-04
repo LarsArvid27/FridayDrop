@@ -492,6 +492,13 @@ struct StatusBadge: View {
                     ProgressView(value: item.progress).frame(width: 70)
                     Text("\(Int(item.progress * 100))%").monospacedDigit()
                 }
+            case .converting:
+                HStack(spacing: 6) {
+                    Text(L("H.264", "H.264")).foregroundStyle(.secondary)
+                    ProgressView(value: item.progress).frame(width: 70)
+                    Text("\(Int(item.progress * 100))%").monospacedDigit()
+                }
+                .help(L("Converting to H.264 for Premiere / After Effects", "Convirtiendo a H.264 para Premiere / After Effects"))
             case .done:
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.title3)
             case .notFound:

@@ -73,7 +73,7 @@ jobs:
 
       - name: Live YouTube search check (informational)
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 15
         run: |
           brew uninstall --ignore-dependencies ffmpeg >/dev/null 2>&1 || true
           swiftc -swift-version 5 Sources/Core/*.swift Tests/live/main.swift -o build/livetest

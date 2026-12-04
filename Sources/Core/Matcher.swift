@@ -8,6 +8,7 @@ enum VideoKind: String, Codable {
     var label: String {
         switch self {
         case .visualizer: return "visualizer"
+        case .lyric: return L("lyric video", "lyric video")
         case .audio: return L("audio version with the cover", "la versión con la portada")
         default: return "video"
         }
@@ -222,10 +223,12 @@ enum Matcher {
         }
         if let d = c.duration {
             if d > 0 && d < 45 { return nil }
-            if d > 15 * 60 { return nil }
+            if d > 45 * 60 { return nil }
         }
         let (sm, fuzzy) = songMatch(song, in: title)
         if sm < 0.6 { return nil }
+        // Very long uploads are usually full albums or streams, unless the title is exactly the song (e.g. Pink Floyd).
+        if let d = c.duration, d > 15 * 60, sm < 1 { return nil }
 
         let pa = primaryArtist(artist)
         let artistInTitle = fraction(of: pa, in: title)
@@ -270,11 +273,13 @@ enum Matcher {
         for c in candidates where !excluding.contains(c.id) {
             guard let r = evaluate(c, artist: artist, song: song) else { continue }
             if r.kind.isVideoclip { clips.append(Pick(candidate: c, result: r)) }
-            else if r.kind == .visualizer || r.kind == .audio { alts.append(Pick(candidate: c, result: r)) }
+            else if r.kind == .visualizer || r.kind == .lyric || r.kind == .audio { alts.append(Pick(candidate: c, result: r)) }
         }
         clips.sort { $0.result.score > $1.result.score }
+        // Stand-in order: visualizer, then lyric video, then the audio with the cover.
+        func rank(_ k: VideoKind) -> Int { k == .visualizer ? 0 : (k == .lyric ? 1 : 2) }
         alts.sort { a, b in
-            if a.result.kind != b.result.kind { return a.result.kind == .visualizer }
+            if a.result.kind != b.result.kind { return rank(a.result.kind) < rank(b.result.kind) }
             return a.result.score > b.result.score
         }
         return (clips.first, alts.first)
