@@ -1,0 +1,175 @@
+FRAME detail (0.0, 0.0, 1.0, 500.0)
+FRAME sidebar (0.0, 0.0, 260.0, 500.0)
+FRAME sidebar (0.0, 0.0, 260.0, 500.0)
+FRAME detail (0.0, 0.0, 1.0, 500.0)
+FRAME setup (-61.5, 16.0, 124.0, 1426.0)
+FRAME split (0.0, 28.0, 1020.0, 652.0)
+FRAME songs (0.0, 1976.02294921875, 1.0, 0.0)
+FRAME header (-122.0, 1442.0, 245.0, 533.02294921875)
+FRAME sidebar (0.0, 680.0, 260.0, 0.0)
+FRAME detail (263.0, 680.0, 759.0, 0.0)
+FRAME songs (263.0, 926.02294921875, 759.0, 0.0)
+FRAME header (263.0, 778.0, 759.0, 147.02294921875)
+FRAME setup (279.0, 696.0, 727.0, 82.0)
+FRAME split (0.0, 52.0, 1020.0, 628.0)
+FRAME sidebar (0.0, 52.0, 260.0, 628.0)
+FRAME detail (261.0, 52.0, 759.0, 628.0)
+FRAME songs (261.0, 298.02294921875, 759.0, 340.97705078125)
+WINDOW 'Friday Drop' frame=(2.0, 62.0, 1020.0, 680.0) content=(0.0, 0.0, 1020.0, 680.0) layoutRect=(0.0, 0.0, 1020.0, 628.0) visible=true
+NSHostingView<ModifiedContent<AnyView, RootModifier>> 0,0 1020x680
+  PlatformViewHost<PlatformViewRepresentableAdaptor<NavigationSplitRepresentable>> 0,0 1020x680
+    NSView 0,0 1020x680
+      NSSplitView 0,0 1020x680
+        _NSSplitViewItemViewWrapper 0,0 260x680
+          NSVisualEffectView 0,0 260x680
+            NSHostingView<ModifiedContent<ColumnView, _NavigationPaneModifier<SidebarStyleContext>>> 0,0 260x680
+              PlatformViewHost<OutlineListRepresentable<SelectionManagerBox<UUID>>> 0,0 260x680
+                ListCoreScrollView 0,0 260x680
+                  ListCoreClipView 0,0 260x628
+                    SwiftUIOutlineListView 0,0 260x628
+                      ListTableRowView 0,609 260x19
+                        _NSTableRowSeparatorDrawingView 0,609 260x19
+                        ListTableHeaderView 14,609 244x19
+                          NSHostingView<ModifiedContent<_ViewList_View, HeaderForSectionModifier>> 14,609 244x19
+                        NSButton 234,609 16x19 hidden
+                          NSButtonImageView 236,615 12x8
+                      ListTableRowView 0,563 260x46
+                        NSVisualEffectView 10,563 240x46
+                        _NSTableRowSeparatorDrawingView 0,563 260x46
+                        ListTableCellView 16,563 228x46
+                          CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 16,563 228x46
+                  NSScroller 244,680 16x0 hidden
+        _NSSplitViewItemViewWrapper 261,0 759x680
+          NSHostingView<ModifiedContent<ColumnView, _NavigationPaneModifier<ContainerStyleContext>>> 261,0 759x680
+            _NSShapeHitTestingView 277,530 727x82
+            CGDrawingView 293,569 26x26
+            CGDrawingView 335,582 101x16
+            CGDrawingView 335,544 430x32
+            SwiftUIAppKitButton 895,571 102x32
+              NSButtonBezelView 895,571 102x32
+              ContentViewHost 910,581 72x16
+                CGDrawingView 910,582 73x13
+            _NSShapeHitTestingView 276,529 728x83
+            PlatformViewHost<PlatformViewRepresentableAdaptor<PlatformTextFieldAdaptor>> 279,484 635x28
+              AppKitTextField 277,484 639x28
+            _NSShapeHitTestingView 922,483 80x19
+            CGDrawingView 931,486 11x12
+            CGDrawingView 951,486 43x13
+            CGDrawingView 279,458 62x13
+            PlatformViewHost<PlatformViewRepresentableAdaptor<AppKitDatePicker>> 279,433 122x21
+              PlatformDatePicker 279,433 122x21
+            CGDrawingView 419,455 44x13
+            _NSGraphicsView 421,437 15x12
+            CGDrawingView 444,435 207x16
+            SwiftUIAppKitButton 744,428 73x27
+              NSButtonBezelView 744,428 73x27
+              ContentViewHost 756,436 49x14
+                CGDrawingView 755,437 50x12
+            CGDrawingView 279,403 114x16
+            SwiftUIAppKitButton 637,394 147x32
+              NSButtonBezelView 637,394 147x32
+              ContentViewHost 652,404 117x16
+                _NSGraphicsView 654,406 15x12
+                CGDrawingView 678,405 91x13
+            SwiftUIAppKitButton 780,394 109x32
+              NSButtonBezelView 780,394 109x32
+              ContentViewHost 795,403 79x18
+                _NSGraphicsView 796,406 12x14
+                CGDrawingView 816,403 58x15
+            SwiftUIAppKitButton 885,394 124x32
+              NSButtonBezelView 885,394 124x32
+              ContentViewHost 900,404 94x16
+                CGDrawingView 899,403 96x15
+            _NSGraphicsView 261,382 759x1
+            PlatformViewHost<OutlineListRepresentable<SelectionManagerBox<Never>>> 261,41 759x341
+              ListCoreScrollView 261,41 759x341
+                _NSScrollViewContentBackgroundView 261,41 744x341
+                  NSVisualEffectView 261,41 744x341
+                ListCoreClipView 261,41 744x341
+                  SwiftUIOutlineListView 261,5 744x377
+                    ListTableRowView 261,311 744x61
+                      _NSTableRowSeparatorDrawingView 261,311 744x61
+                      ListTableCellView 277,311 712x61
+                        CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 277,311 712x61
+                          _NSShapeHitTestingView 277,319 80x45
+                          _NSGraphicsView 313,335 8x13
+                          CGDrawingView 369,341 32x16
+                          CGDrawingView 405,341 8x16
+                          CGDrawingView 417,341 104x16
+                          CGDrawingView 369,325 204x13
+                          CGDrawingView 939,333 16x16
+                          PlatformViewHost<PlatformViewRepresentableAdaptor<PlatformView>> 968,334 21x15
+                    ListTableRowView 261,250 744x61
+                      _NSTableRowSeparatorDrawingView 261,250 744x61
+                      ListTableCellView 277,250 712x61
+                        CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 277,250 712x61
+                          _NSShapeHitTestingView 277,258 80x45
+                          _NSGraphicsView 313,274 8x13
+                          CGDrawingView 369,280 96x16
+                          CGDrawingView 469,280 8x16
+                          CGDrawingView 481,280 125x16
+                          CGDrawingView 369,264 271x13
+                          CGDrawingView 939,272 16x16
+                          PlatformViewHost<PlatformViewRepresentableAdaptor<PlatformView>> 968,273 21x15
+                    ListTableRowView 261,173 744x77
+                      _NSTableRowSeparatorDrawingView 261,173 744x77
+                      ListTableCellView 277,173 712x77
+                        CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 277,173 712x77
+                          _NSShapeHitTestingView 277,189 80x45
+                          _NSGraphicsView 313,205 8x13
+                          CGDrawingView 369,226 31x16
+                          CGDrawingView 404,226 8x16
+                          CGDrawingView 416,226 71x16
+                          CGDrawingView 369,210 137x13
+                          CGDrawingView 369,181 457x26
+                          CGDrawingView 887,207 6x9
+                          CGDrawingView 902,205 54x13
+                          PlatformViewHost<PlatformViewRepresentableAdaptor<PlatformView>> 968,204 21x15
+                    ListTableRowView 261,112 744x61
+                      _NSTableRowSeparatorDrawingView 261,112 744x61
+                      ListTableCellView 277,112 712x61
+                        CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 277,112 712x61
+                          _NSShapeHitTestingView 277,120 80x45
+                          _NSGraphicsView 313,136 8x13
+                          CGDrawingView 369,142 62x16
+                          CGDrawingView 435,142 8x16
+                          CGDrawingView 447,142 212x16
+                          CGDrawingView 369,126 265x13
+                          CGDrawingView 939,134 16x16
+                          PlatformViewHost<PlatformViewRepresentableAdaptor<PlatformView>> 968,135 21x15
+                    ListTableRowView 261,51 744x61
+                      _NSTableRowSeparatorDrawingView 261,51 744x61
+                      ListTableCellView 277,51 712x61
+                        CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 277,51 712x61
+                          _NSShapeHitTestingView 277,59 80x45
+                          _NSGraphicsView 313,75 8x13
+                          CGDrawingView 369,81 56x16
+                          CGDrawingView 429,81 8x16
+                          CGDrawingView 441,81 140x16
+                          CGDrawingView 369,65 265x13
+                          CGDrawingView 939,73 16x16
+                          PlatformViewHost<PlatformViewRepresentableAdaptor<PlatformView>> 968,74 21x15
+                    ListTableRowView 261,15 744x36
+                      _NSTableRowSeparatorDrawingView 261,15 744x36
+                      ListTableCellView 277,15 712x36
+                        CellHostingView<ModifiedContent<_ViewList_View, CellContentModifier>> 277,15 712x36
+                          _NSGraphicsView 279,26 13x13
+                          CGDrawingView 299,25 65x16
+                          _FocusRingView 277,25 87x16
+                NSScroller 1005,41 15x341
+            _NSGraphicsView 261,40 759x1
+            SwiftUIAppKitButton 272,3 239x32
+              NSButtonBezelView 272,3 239x32
+              ContentViewHost 287,13 209x16
+                _NSGraphicsView 288,14 13x13
+                CGDrawingView 309,14 188x13
+            CGDrawingView 773,13 229x13
+        NSVibrantSplitDividerView 257,0 4x680
+          NSVisualEffectView 260,0 1x680
+          NSSplitDividerView 257,0 4x680
+        _NSSplitViewCollapsedInteractionsView 0,0 15x680
+        _NSSplitViewCollapsedInteractionsView 1005,0 15x680
+WINDOW 'Item-0' frame=(789.0, 744.0, 32.0, 24.0) content=(0.0, 0.0, 32.0, 24.0) layoutRect=(0.0, 0.0, 32.0, 24.0) visible=true
+NSStatusBarContentView 0,0 32x24
+  NSView 0,1 32x22
+    NSStatusBarButton 0,-2 32x29

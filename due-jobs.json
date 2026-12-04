@@ -1,0 +1,72 @@
+[
+  {
+    "attempts" : 0,
+    "date" : 818071067.745857,
+    "id" : "9C947AF3-A39A-46A4-85C3-58AE2C45399E",
+    "items" : [
+      {
+        "artist" : "Cano",
+        "hasTemporaryFile" : false,
+        "id" : "BAFADF64-F618-4835-9023-C2A571A5277E",
+        "message" : "YouTube asked for a sign-in check. In Settings, turn on “Use cookies from” your browser.",
+        "progress" : 0,
+        "song" : "No tiene sentido",
+        "status" : "failed",
+        "videoID" : "bMhv8c3PKjM",
+        "videoTitle" : "No Tiene Sentido"
+      },
+      {
+        "artist" : "Carmen Lancho",
+        "hasTemporaryFile" : false,
+        "id" : "D54FD1E9-2F3B-402C-9C3B-0E73EB714FD1",
+        "message" : "YouTube asked for a sign-in check. In Settings, turn on “Use cookies from” your browser.",
+        "progress" : 0,
+        "song" : "Depredador Natural",
+        "status" : "failed",
+        "videoID" : "Pb30H6Il_-k",
+        "videoTitle" : "Depredador natural (a la rubia la matan fijo)"
+      },
+      {
+        "album" : "CUANDO SEA GRANDE",
+        "artist" : "Alleh",
+        "hasTemporaryFile" : false,
+        "id" : "947CEE1E-8974-4B82-AA94-ED3379424B68",
+        "matchNote" : "El videoclip se estrena más tarde. De momento se ha descargado visualizer",
+        "message" : "YouTube asked for a sign-in check. In Settings, turn on “Use cookies from” your browser.",
+        "progress" : 0,
+        "song" : "muy rápido",
+        "status" : "failed",
+        "videoID" : "ilT8uD2i4X4",
+        "videoTitle" : "Alleh - MUY RÁPIDO (Official Video)"
+      },
+      {
+        "artist" : "Luis R Conriquez ft. Oswaldo NR",
+        "hasTemporaryFile" : false,
+        "id" : "CE46EECE-6AA3-446B-AB32-AC99B49E796E",
+        "message" : "YouTube asked for a sign-in check. In Settings, turn on “Use cookies from” your browser.",
+        "progress" : 0,
+        "song" : "YTLS",
+        "status" : "failed",
+        "videoID" : "ZIBDGql151c",
+        "videoTitle" : "Luis R Conriquez, Oswaldo_NR - YTLS (Official Video)"
+      },
+      {
+        "artist" : "Bomba Estereo y DJ Snake",
+        "hasTemporaryFile" : false,
+        "id" : "1E9D3184-5669-471F-A046-17782907F93E",
+        "matchNote" : "Ojo: subido el 2 oct 2026, puede que no sea el nuevo lanzamiento",
+        "message" : "YouTube asked for a sign-in check. In Settings, turn on “Use cookies from” your browser.",
+        "progress" : 0,
+        "song" : "Quiero (From the Motion Picture ‘Campeón Gabacho’)",
+        "status" : "failed",
+        "videoID" : "kOr13wOkBLY",
+        "videoTitle" : "Bomba Estéreo - Quiero (From the Motion Picture \"Campeón Gabacho\" - Audio)"
+      },
+      {
+        "artist" : "Carlos Vives y Juanes",
+        "hasTemporaryFile" : false,
+        "id" : "204A08DF-1208-4DCB-9A2E-942ABA9317E7",
+        "message" : "YouTube asked for a sign-in check. In Settings, turn on “Use cookies from” your browser.",
+        "progress" : 0,
+        "song" : "Moster Inc.",
+        "statu

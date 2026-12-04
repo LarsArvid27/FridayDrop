@@ -1,0 +1,92 @@
+ffmpeg install: OK
+deno install: OK
+yt-dlp install: OK
+ffmpeg: /Users/runner/Library/Application Support/FridayDrop/bin/ffmpeg → ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers
+missing: []
+• Slayyyter - Nekromantik
+    clip: Slayyyter - nekromantik! (Official Video) [slayyyter] official 1.70 id=HChwSYA4NKo own=true
+    alt:  Slayyyter - nekromantik! (Official Live Audio) [wor$t man in america] [SLAYYYKIMAVA3] audio
+• Ozuna y De La Rose - Malas Decisiones
+    clip: Ozuna - Malas Decisiones (Official Music Video) [Ozo Vibes Daily"] official 1.17 id=qnvOK7LWQqM own=false
+    alt:  Ozuna - Hey Mor (Letra/Lyrics) | Malas Decisiones, PROVENZA, [Carina Letra No.1] lyric
+• Carlos Vives y Juanes - Moster Inc.
+    clip: none
+    alt:  Carlos Vives, Juanes - Moster Inc. (Official Lyric Video) [Carlos Vives] lyric
+• LISA - Christmas Came Early This Year
+    clip: none
+    alt:  LISA - Christmas Came Early (Visualizer) [LLOUD Official] visualizer
+• Bad Bunny - DtMF
+    clip: none
+    alt:  BAD BUNNY - DtMF (Visualizer) | DeBÍ TiRAR MáS FOToS [Bad Bunny] visualizer
+• Pink Floyd - Dogs (Early version, Rough mix)
+    clip: none
+    alt:  Pink Floyd - Dogs (Early Version Rough Mix - Official Visualizer) [Pink Floyd] visualizer
+• LISA - Christmas Came Early This Year
+    clip: none
+    alt:  LISA - Christmas Came Early (Visualizer) [LLOUD Official] visualizer
+• Rocío Jurado - ese hombre
+    clip: Rocio Jurado - Ese hombre (Fantástico 80 (TVE)) [Rocío Jurado] video 1.54 id=8y6-fvqhVvo own=true
+    alt:  Rocio Jurado  Ese Hombre que tu ves ahi con letra [Alicelove56] lyric
+
+=== LISA - Christmas Came Early This Year
+  query: LISA Christmas Came Early This Year  
+   - LISA - Christmas Came Early (Visualizer) [LLOUD Official] 176s up=false → visualizer 1.27 own=true
+   - Lisa - Christmas Came Early, Viva La Lisa Las Vegas 2026 [Davidenoide] 361s up=false → rejected (kind video, match (0.48, false))
+   - LISA (BLACKPINK) 'Christmas Came Early' Lyrics (리사 Christmas Came Early 가사) [Color Coded_Eng] [ShadowByYoongi] 176s up=false → rejected (kind lyric, match (0.48, false))
+   - LISA – Christmas Came Early | Everything You Missed In The Music Video [Pink Vein] 398s up=false → rejected (kind official, match (0.85, true))
+   - LISA - 'CHRISTMAS CAME EARLY' Live at Viva LaLisa [庭魁] 215s up=false → rejected (kind other, match (0.48, false))
+   - LISA - "Christmas Came Early" | Official Video | FIRST TIME REACTION! [G.O.T Games] 590s up=false → rejected (kind official, match (0.85, true))
+   - LISA 'Christmas Came Early' Lyrics [3vrblu] 176s up=false → rejected (kind lyric, match (0.48, false))
+   - Fans Scream! LISA to Release Concert Version? Christmas Came Early, Live Performance Hits Harder ... [Carnoondays] 358s up=false → rejected (kind other, match (0.48, false))
+   - LISA - Christmas Came Early (Sub. Español + Lyrics) [tivs14] 173s up=false → lyric 0.70 own=false
+   - Christmas Came Early ยกเป็นเพลงในดวงใจ เสียงใส เพราะมาก เสิร์ฟคริสต์มาสสุดแซ่บ! อวดน้องแล็ม โรล่า [Lisa's World] 325s up=false → rejected (kind video, match (0.48, false))
+   - BLACKPINK LISA “Christmas Came Early”: Her Heartwarming Christmas Love Song #KJ [Grab N Go Media] 722s up=false → rejected (kind video, match (0.48, false))
+   - LISA debuting ‘Christmas Came Early’ at Viva La LISA! 🎄✨🎀👑 [𝖆𝖒𝖔𝖚𝖗 𝖘𝖆𝖓𝖘 𝖋𝖎𝖓] 221s up=false → rejected (kind video, match (0.48, false))
+  query: LISA Christmas Came Early This Year official video  
+   - LISA - Christmas Came Early (Visualizer) [LLOUD Official] 176s up=false → visualizer 1.27 own=true
+   - LISA (BLACKPINK) 'Christmas Came Early' Lyrics (리사 Christmas Came Early 가사) [Color Coded_Eng] [ShadowByYoongi] 176s up=false → rejected (kind lyric, match (0.48, false))
+   - LISA - Christmas Came Early (Visualizer) | REACTION! [G.O.T Games] 590s up=false → rejected (kind visualizer, match (0.85, true))
+   - LISA – Christmas Came Early | Everything You Missed In The Music Video [Pink Vein] 398s up=false → rejected (kind official, match (0.85, true))
+   - LISA - Christmas Came Early // Sub Español + Lyrics // Video Oficial [BrunoTraductor Official and BrunoTraductor 2] 173s up=false → lyric 0.73 own=false
+   - REACTION: LISA - Christmas Came Early [Visualizer] | FIRST TIME REACTION & COMMENTARY [BlackHatReact] 481s up=false → rejected (kind visualizer, match (0.85, true))
+   - LISA - Christmas Came Early (Visualizer) | REACTION [KJ AVELINO VLOGS] 556s up=false → rejected (kind visualizer, match (0.85, true))
+   - LISA debuting ‘Christmas Came Early’ at Viva La LISA! 🎄✨🎀👑 [𝖆𝖒𝖔𝖚𝖗 𝖘𝖆𝖓𝖘 𝖋𝖎𝖓] 221s up=false → rejected (kind video, match (0.48, false))
+   - อินเตอร์แฟนเสียดาย Christmas came early เพราะเวอร์ชั่นใน VIVA LA LISA ลิซ่าร้องสดได้ไวป์ดีกว่ามาก [LOVELL Channel] 192s up=false → rejected (kind video, match (0.48, false))
+   - LISA JUST GAVE US AN EARLY CHRISTMAS GIFT! 🎄🎁 | CHRISTMAS CAME EARLY REACTION [Vincent Fortune] 187s up=false → rejected (kind video, match (0.48, false))
+   - INDONESIAN GUY REACTS TO LISA - Christmas Came Early (Visualizer) [W & R] 310s up=false → rejected (kind visualizer, match (0.85, true))
+   - LISA - My Only Wish (Britney Spears cover) [Lilifilm Official] 211s up=false → rejected (kind video, match (0.0, false))
+
+=== Pink Floyd - Dogs (Early version, Rough mix)
+  query: Pink Floyd Dogs (Early version, Rough mix)  
+   - Pink Floyd - Dogs (Early Version Rough Mix - Official Visualizer) [Pink Floyd] 1073s up=false → visualizer 1.35 own=true
+   - Dogs (Early Version Rough Mix) [Pink Floyd] 1069s up=false → audio 1.29 own=true
+   - Pink Floyd - Dogs (Early Version Rough Mix) [Music 2] 1069s up=false → other 0.88 own=false
+   - 'Dogs' Pink Floyd Demo's 1976 Alternative version rare [Steve Mcalister] 828s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - Pink Floyd - You've Got To Be Crazy (Early version of Dogs) - Immersion Box [Pabloistify] 1093s up=false → rejected (kind video, match (0.48, false))
+   - Dogs (2018 Remix) [Pink Floyd] 1027s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs [2018 Remix] [Pink Floyd] 1026s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Dogs [Pink Floyd] 1026s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs (The Extraction Tapes 2026 Remix) 1976 [MrObscureEclipse] 806s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Animals (Early 1976 Mix) - Full Demo Album [Pink Floyd Audio and Video Archives] 2136s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - 'Sheep' Pink Floyd Demo's 1976 Alternative version Rare [Steve Mcalister] 645s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs [1977 original vs. 2018 remix Comparison] [Pinkney Anderson] 1027s up=false → rejected (kind video, match (0.16000000000000003, false))
+  query: Pink Floyd Dogs (Early version, Rough mix) official video  
+   - Pink Floyd - Dogs (Early Version Rough Mix - Official Visualizer) [Pink Floyd] 1073s up=false → visualizer 1.35 own=true
+   - Dogs (Early Version Rough Mix) [Pink Floyd] 1069s up=false → audio 1.29 own=true
+   - Pink Floyd - Dogs (Early Version Rough Mix) [Music 2] 1069s up=false → other 0.88 own=false
+   - 'Dogs' Pink Floyd Demo's 1976 Alternative version rare [Steve Mcalister] 828s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - Pink Floyd - You've Got To Be Crazy (Early version of Dogs) - Immersion Box [Pabloistify] 1093s up=false → rejected (kind video, match (0.48, false))
+   - Pink Floyd - Dogs (1977) [ThinkFloyd61] 1105s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs [2018 Remix] [Pink Floyd] 1026s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Dogs [Pink Floyd] 1026s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs (The Extraction Tapes 2026 Remix) 1976 [MrObscureEclipse] 806s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - The Dogs of War (Video) [Golden 80s music] 401s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs - Animals (vinyl edition 1977) [william L. PPL] 1025s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - "Dogs" - Pink Floyd [sub. inglés - español] [speckledpelt] 1022s up=false → rejected (kind video, match (0.16000000000000003, false))
+
+make VP9 test clip: status 0 subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.278397%
+frame=  100 fps= 17 q=62.0 Lsize=    1005KiB time=00:00:04.00 bitrate=2058.9kbits/s speed=0.691x elapsed=0:00:05.79    
+
+convert: OK in 2s
+     Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 3840x2160, 16850 kb/s, SAR 1:1 DAR 16:9, 25 fps, 25 tbr, 12800 tbn (default)
+     Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, mono, fltp, 280 kb/s (default)
