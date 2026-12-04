@@ -84,7 +84,7 @@ let cands = [
 ]
 let pick = Matcher.choose(cands, artist: "Slayyyter", song: "Nekromantik")
 check(pick.clip?.candidate.id == "ccccccccccc", "official video chosen (\(pick.clip?.candidate.title ?? "none"))")
-check(pick.alternative?.candidate.id == "bbbbbbbbbbb", "topic audio as stand-in")
+check(pick.alternative?.candidate.id == "aaaaaaaaaaa", "lyric video as stand-in (before the topic audio)")
 
 let cands2 = [
     Candidate(id: "eeeeeeeeeee", title: "Cano - No Tiene Sentido", channel: "Cano", duration: 190, index: 0),
