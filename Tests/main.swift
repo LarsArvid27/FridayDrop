@@ -145,6 +145,22 @@ let lyricVsCover = [
 ]
 check(Matcher.choose(lyricVsCover, artist: "Artist X", song: "Song A").alternative?.candidate.id == "sssssssssss", "lyric video beats the audio with the cover")
 
+print("From the real searches (LISA, Pink Floyd):")
+let lisa = [
+    Candidate(id: "ttttttttttt", title: "LISA - Christmas Came Early (Visualizer)", channel: "LLOUD Official", duration: 176, index: 0),
+    Candidate(id: "uuuuuuuuuuu", title: "LISA - Christmas Came Early (Visualizer) REACTION", channel: "The AMP Theory", duration: 648, index: 1),
+]
+let pl = Matcher.choose(lisa, artist: "LISA", song: "Christmas Came Early This Year")
+check(pl.alternative?.candidate.id == "ttttttttttt" && pl.alternative?.result.ownChannel == true, "LISA visualizer on her label channel is found")
+check(Matcher.correctedName(song: "Christmas Came Early This Year", title: lisa[0].title) == "Christmas Came Early", "name shortened to the real title")
+let floyd = [
+    Candidate(id: "vvvvvvvvvvv", title: "Dogs (Early Version Rough Mix)", channel: "Pink Floyd", duration: 1069, index: 0),
+    Candidate(id: "wwwwwwwwwww", title: "Pink Floyd - Dogs (Early Version Rough Mix - Official Visualizer)", channel: "Pink Floyd", duration: 1073, index: 1),
+]
+let pf2 = Matcher.choose(floyd, artist: "Pink Floyd", song: "Dogs (Early version, Rough mix)")
+check(pf2.clip == nil && pf2.alternative?.candidate.id == "wwwwwwwwwww", "Pink Floyd: visualizer beats the audio track")
+check(!Matcher.titleIsShorterName("Malas Decisiones", title: "Ozuna x De La Rose - Malas Ideas (Video Oficial)"), "different song is not a shorter name")
+
 print("Old save file:")
 let oldJSON = """
 [{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]

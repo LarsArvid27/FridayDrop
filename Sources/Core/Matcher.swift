@@ -57,11 +57,40 @@ enum Matcher {
             variants.append(String(cc.dropFirst(prefix.count)))
         }
         let names = Set(artistNames(artist))
-        return variants.contains { names.contains($0) }
+        if variants.contains(where: { names.contains($0) }) { return true }
+        // Official label channels that post their artists' videos.
+        return trustedLabels.contains { cc.hasPrefix($0) }
+    }
+
+    static let trustedLabels = [
+        "sonymusic", "universalmusic", "warnermusic", "lloud", "hybelabels", "smtown", "1thek", "jypentertainment",
+        "ygentertainment", "columbiarecords", "rcarecords", "atlanticrecords", "interscope", "republicrecords",
+        "epicrecords", "legacyrecordings", "capitolrecords", "islandrecords", "defjam", "parlophone", "elektra",
+    ]
+
+    /// The song part of a video title: "LISA - Christmas Came Early (Visualizer)" → "Christmas Came Early".
+    static func songPart(of title: String) -> String? {
+        var t = title
+        if let r = t.range(of: " - ") ?? t.range(of: " – ") ?? t.range(of: " — ") { t = String(t[r.upperBound...]) }
+        t = t.replacingRegex(#"\s*[\(\[][^\)\]]*[\)\]]"#, with: "")
+        t = t.replacingRegex(#"\s*[|/].*$"#, with: "")
+        let cleaned = SongItem.cleanPart(t, stripClosingBracket: true)
+        return cleaned.isEmpty ? nil : cleaned
+    }
+
+    /// The list has extra words ("Christmas Came Early This Year") and the title has the start of it ("Christmas Came Early").
+    static func titleIsShorterName(_ song: String, title: String) -> Bool {
+        guard let part = songPart(of: title) else { return false }
+        let p = compact(part), s = compact(coreSong(song))
+        guard p.count >= 6, !s.isEmpty, s.hasPrefix(p) else { return false }
+        return Double(p.count) / Double(s.count) >= 0.6
     }
 
     /// When the song name in the list has a typo, the spelling used in the video title ("Moster Inc." → "Monster Inc.").
     static func correctedName(song: String, title: String) -> String? {
+        if titleIsShorterName(song, title: title), let part = songPart(of: title), compact(part) != compact(song) {
+            return part
+        }
         let core = coreSong(song)
         let target = compact(core)
         guard !target.isEmpty else { return nil }
@@ -190,6 +219,7 @@ enum Matcher {
         if f >= 0.99 { return (1, false) }
         let d = substringDistance(cs, in: ct)
         if d <= allowedEdits(cs.count) { return (0.9, true) }
+        if titleIsShorterName(song, title: title) { return (0.85, true) }
         return (f * 0.8, f >= 0.75)
     }
 
@@ -238,6 +268,8 @@ enum Matcher {
 
         var k = kind(of: c)
         let own = isOwnChannel(c.channel, artist: artist)
+        // "Dogs (Early Version Rough Mix)" with no artist in the title: YouTube's audio track, not a videoclip.
+        if k == .video && artistInTitle < 0.5 { k = .audio }
         // A plain "Artist - Song" upload is only the videoclip on the artist's own / VEVO channel.
         if k == .video && !own { k = .other }
 
