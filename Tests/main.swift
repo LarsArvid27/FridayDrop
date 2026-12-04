@@ -161,6 +161,15 @@ let pf2 = Matcher.choose(floyd, artist: "Pink Floyd", song: "Dogs (Early version
 check(pf2.clip == nil && pf2.alternative?.candidate.id == "wwwwwwwwwww", "Pink Floyd: visualizer beats the audio track")
 check(!Matcher.titleIsShorterName("Malas Decisiones", title: "Ozuna x De La Rose - Malas Ideas (Video Oficial)"), "different song is not a shorter name")
 
+print("LISA official visualizer vs fan breakdown:")
+check(Matcher.isOwnChannel("LISAOfficialVEVO", artist: "LISA"), "LISAOfficialVEVO is LISA's channel")
+let lisa2 = [
+    Candidate(id: "xxxxxxxxxxx", title: "LISA - Christmas Came Early | Everything You Missed In The Music Video", channel: "Pop Insider", duration: 500, index: 0),
+    Candidate(id: "DJ4v8fUcTvA", title: "LISA - Christmas Came Early (Visualizer)", channel: "LISAOfficialVEVO", duration: 176, index: 1),
+]
+let pl2 = Matcher.choose(lisa2, artist: "LISA", song: "Christmas Came Early")
+check(pl2.clip == nil && pl2.alternative?.candidate.id == "DJ4v8fUcTvA", "fan breakdown rejected, official visualizer chosen")
+
 print("Old save file:")
 let oldJSON = """
 [{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]

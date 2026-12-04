@@ -50,8 +50,16 @@ enum Matcher {
         let cc = compact(ch)
         if cc.isEmpty { return false }
         var variants = [cc]
-        for suffix in ["vevo", "official", "oficial", "music", "musica", "tv", "channel", "oficialtv", "officialtv"] where cc.hasSuffix(suffix) && cc.count > suffix.count + 1 {
-            variants.append(String(cc.dropLast(suffix.count)))
+        // Strip endings one after another: "lisaofficialvevo" → "lisaofficial" → "lisa".
+        var stripped = cc
+        var changed = true
+        while changed {
+            changed = false
+            for suffix in ["vevo", "official", "oficial", "music", "musica", "tv", "channel"] where stripped.hasSuffix(suffix) && stripped.count > suffix.count + 1 {
+                stripped = String(stripped.dropLast(suffix.count))
+                variants.append(stripped)
+                changed = true
+            }
         }
         for prefix in ["official", "oficial"] where cc.hasPrefix(prefix) && cc.count > prefix.count + 1 {
             variants.append(String(cc.dropFirst(prefix.count)))
@@ -119,7 +127,9 @@ enum Matcher {
         "behind the scenes", "making of", "detras de camaras", "reaction", "reaccion", "karaoke",
         "sped up", "slowed", "nightcore", "8d audio", "instrumental", "tutorial", "fan made", "fanmade",
         "teaser", "trailer", "snippet", "preview", "interview", "entrevista", "shorts", "#shorts",
-        "piano version", "guitar cover", "drum cover", "bass cover", "acoustic cover"
+        "piano version", "guitar cover", "drum cover", "bass cover", "acoustic cover",
+        "everything you missed", "you missed", "breakdown", "explained", "easter eggs", "easter egg",
+        "theories", "theory", "analysis", "review", "reacts", "reacting", "first time hearing", "lo que no viste"
     ]
 
     static let officialMarkers = [

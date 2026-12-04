@@ -158,6 +158,10 @@ enum Downloader {
                                       notBefore: notBefore, opts: opts, jobID: jobID)
         let alt = Matcher.choose(available, artist: artist, song: song, excluding: excluded).alternative
         let up = Matcher.choose(upcoming, artist: artist, song: song, excluding: excluding).clip
+        // A "videoclip" from an unknown channel loses to the artist's own visualizer / lyric video / audio.
+        if let c = clip, !c.result.ownChannel, let a = alt, a.result.ownChannel {
+            return .found(clip: nil, alternative: alt, upcomingClip: up)
+        }
         return .found(clip: clip, alternative: alt, upcomingClip: up)
     }
 
