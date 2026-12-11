@@ -18,6 +18,9 @@ final class JobStore: ObservableObject {
     private var stopRequested: Set<UUID> = []
     private var timer: Timer?
     private var awakeActivity: NSObjectProtocol?
+    private var awakeActivityKeepsMacAwake = false
+    private var alarm: DispatchSourceTimer?
+    private var alarmDate: Date?
     private var saveWork: DispatchWorkItem?
 
     private var fileURL: URL { Tools.supportDir.appendingPathComponent("jobs.json") }
@@ -26,18 +29,35 @@ final class JobStore: ObservableObject {
         Prefs.register()
         load()
         refreshTools()
+        let summary = jobs.map { "\($0.name) [\($0.state.rawValue) \(DateText.dayAndTime($0.date))]" }.joined(separator: ", ")
+        SchedulerLog.write("App started. Release days: \(summary.isEmpty ? "none" : summary)")
         let t = Timer(timeInterval: 20, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        t.tolerance = 2
         RunLoop.main.add(t, forMode: .common)
         timer = t
-        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+        let ws = NSWorkspace.shared.notificationCenter
+        ws.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { _ in
+            SchedulerLog.write("Mac going to sleep")
+        }
+        ws.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            SchedulerLog.write("Mac woke up")
             Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 5_000_000_000) // let Wi-Fi come back
-                self?.tick()
+                self?.tick(reason: "wake")
+                try? await Task.sleep(nanoseconds: 8_000_000_000) // let Wi-Fi come back, then check again
+                self?.tick(reason: "wake +8s")
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.tick() }
+        for name in [NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.tick(reason: "screen on / unlocked") }
+            }
+        }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.tick(reason: "app opened") }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.tick(reason: "launch") }
         updateKeepAwake()
     }
 
@@ -276,17 +296,47 @@ final class JobStore: ObservableObject {
 
     // MARK: Running
 
-    func tick() {
+    func tick(reason: String = "timer") {
         let now = Date()
         for j in jobs where !running.contains(j.id) {
             if j.state == .scheduled && j.date <= now {
+                let late = Int(now.timeIntervalSince(j.date) / 60)
+                SchedulerLog.write("Starting “\(j.name)” (\(reason))" + (late >= 2 ? ", \(late) min after its time" : ""))
                 run(j.id)
             } else if j.state == .retrying, let next = j.nextRetry, next <= now {
+                SchedulerLog.write("Retrying “\(j.name)” (\(reason)), try \(j.attempts + 1)")
                 write(j.id) { $0.attempts += 1 }
                 run(j.id)
             }
         }
         updateKeepAwake()
+    }
+
+    /// Exact alarm for the next scheduled time. It uses the wall clock, so it also fires right after the Mac wakes up.
+    private func scheduleAlarm() {
+        let next = jobs.compactMap { j -> Date? in
+            if running.contains(j.id) { return nil }
+            if j.state == .scheduled { return j.date }
+            if j.state == .retrying { return j.nextRetry }
+            return nil
+        }.min()
+        guard next != alarmDate else { return }
+        alarm?.cancel()
+        alarm = nil
+        alarmDate = next
+        guard let next else { return }
+        let t = DispatchSource.makeTimerSource(queue: .main)
+        let seconds = max(0, next.timeIntervalSinceNow) + 1
+        t.schedule(wallDeadline: .now() + seconds, leeway: .seconds(1))
+        t.setEventHandler { [weak self] in
+            Task { @MainActor in
+                self?.alarmDate = nil
+                self?.tick(reason: "alarm")
+            }
+        }
+        t.resume()
+        alarm = t
+        SchedulerLog.write("Next start set for \(DateText.dayAndTime(next))")
     }
 
     func run(_ id: UUID) {
@@ -644,15 +694,23 @@ final class JobStore: ObservableObject {
 
     // MARK: System
 
+    /// While something is scheduled: no App Nap (macOS would slow down the app's clock in the background),
+    /// and, if the setting is on, no idle sleep.
     func updateKeepAwake() {
-        let need = Prefs.keepAwake && (!running.isEmpty || jobs.contains { $0.state == .scheduled || $0.state == .retrying })
-        if need && awakeActivity == nil {
-            awakeActivity = ProcessInfo.processInfo.beginActivity(
-                options: [.idleSystemSleepDisabled, .suddenTerminationDisabled, .automaticTerminationDisabled],
-                reason: "Friday Drop has scheduled downloads")
-        } else if !need, let a = awakeActivity {
+        scheduleAlarm()
+        let need = !running.isEmpty || jobs.contains { $0.state == .scheduled || $0.state == .retrying }
+        let keepMacAwake = Prefs.keepAwake
+        if let a = awakeActivity, !need || awakeActivityKeepsMacAwake != keepMacAwake {
             ProcessInfo.processInfo.endActivity(a)
             awakeActivity = nil
+        }
+        if need && awakeActivity == nil {
+            var options: ProcessInfo.ActivityOptions = keepMacAwake ? [.userInitiated, .idleSystemSleepDisabled]
+                                                                    : [.userInitiatedAllowingIdleSystemSleep]
+            options.insert(.suddenTerminationDisabled)
+            options.insert(.automaticTerminationDisabled)
+            awakeActivity = ProcessInfo.processInfo.beginActivity(options: options, reason: "Friday Drop has scheduled downloads")
+            awakeActivityKeepsMacAwake = keepMacAwake
         }
     }
 

@@ -70,6 +70,10 @@ struct GeneralSettings: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.orange)
                 }
+                Button(L("Show Scheduler Log", "Ver registro de programación")) {
+                    if !FileManager.default.fileExists(atPath: SchedulerLog.url.path) { SchedulerLog.write("Log created") }
+                    NSWorkspace.shared.activateFileViewerSelecting([SchedulerLog.url])
+                }
                 Text(L("Friday Drop needs to be open (it lives in the menu bar) for scheduled downloads to run. If the Mac is asleep at the scheduled time, downloads start as soon as it wakes. On a laptop, keep it plugged in with the lid open.",
                        "Friday Drop tiene que estar abierto (vive en la barra de menús) para que se hagan las descargas programadas. Si el Mac está en reposo a la hora programada, las descargas empiezan en cuanto se despierta. En un portátil, déjalo enchufado y con la tapa abierta."))
                     .font(.caption).foregroundStyle(.secondary)
