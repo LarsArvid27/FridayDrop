@@ -1,0 +1,92 @@
+ffmpeg install: OK
+deno install: OK
+yt-dlp install: OK
+ffmpeg: /Users/runner/Library/Application Support/FridayDrop/bin/ffmpeg → ffmpeg version 9.1-https://www.martin-riedl.de Copyright (c) 2000-2026 the FFmpeg developers
+missing: []
+• Slayyyter - Nekromantik
+    clip: Slayyyter - nekromantik! (Official Video) [slayyyter] official 1.70 id=HChwSYA4NKo own=true
+    alt:  Slayyyter - nekromantik! (Lyrics) [Perfect Vibes] lyric
+• Ozuna y De La Rose - Malas Decisiones
+    clip: Ozuna - Malas Decisiones (Official Music Video) [Ozo Vibes Daily"] official 1.16 id=qnvOK7LWQqM own=false
+    alt:  none
+• Carlos Vives y Juanes - Moster Inc.
+    clip: none
+    alt:  Carlos Vives, Juanes - Moster Inc. (Official Lyric Video) [Carlos Vives] lyric
+• LISA - Christmas Came Early This Year
+    clip: none
+    alt:  LISA - Christmas Came Early (Visualizer) [LLOUD Official] visualizer
+• Bad Bunny - DtMF
+    clip: none
+    alt:  BAD BUNNY - DtMF (Visualizer) | DeBÍ TiRAR MáS FOToS [Bad Bunny] visualizer
+• Pink Floyd - Dogs (Early version, Rough mix)
+    clip: Pink Floyd - Dogs (Early Version Rough Mix - Official Video) [Pink Floyd] official 1.69 id=V3fZoj_OO9I own=true
+    alt:  Dogs (Early Version Rough Mix) [Pink Floyd] audio
+• LISA - Christmas Came Early This Year
+    clip: none
+    alt:  LISA - Christmas Came Early (Visualizer) [LLOUD Official] visualizer
+• Rocío Jurado - ese hombre
+    clip: Rocio Jurado - Ese hombre (Fantástico 80 (TVE)) [Rocío Jurado] video 1.54 id=8y6-fvqhVvo own=true
+    alt:  Rocio Jurado  Ese Hombre que tu ves ahi con letra [Alicelove56] lyric
+
+=== LISA - Christmas Came Early This Year
+  query: LISA Christmas Came Early This Year  
+   - LISA - Christmas Came Early (Lyrics) [Vibe Music] 176s up=false → lyric 0.78 own=false
+   - LISA - Christmas Came Early (Visualizer) [LLOUD Official] 176s up=false → visualizer 1.26 own=true
+   - Lisa - Christmas Came Early, Viva La Lisa Las Vegas 2026 [Davidenoide] 361s up=false → rejected (kind video, match (0.48, false))
+   - LISA - Christmas Came Early (Sped Up) [Kye] 147s up=false → rejected (kind video, match (0.85, true))
+   - LISA - Christmas Came Early (Slowed & Reverb) [Kye] 220s up=false → rejected (kind video, match (0.85, true))
+   - LISA 'Christmas Came Early' Lyrics [3vrblu] 176s up=false → rejected (kind lyric, match (0.48, false))
+   - LISA - 'Christmas Came Early' Live at Viva LaLisa [庭魁] 215s up=false → rejected (kind other, match (0.48, false))
+   - LISA - Christmas Came Early (FULL LIVE PERFORMANCE) | Viva La Lisa 💛 [EMMA JENNER] 213s up=false → other 0.50 own=false
+   - LISA - Christmas Came Early (COVER) (Male Version) [Abra Salem] 160s up=false → rejected (kind video, match (0.85, true))
+   - LISA debuting ‘Christmas Came Early’ at Viva La LISA! 🎄✨🎀👑 [𝖆𝖒𝖔𝖚𝖗 𝖘𝖆𝖓𝖘 𝖋𝖎𝖓] 221s up=false → rejected (kind video, match (0.48, false))
+   - LISA 리사 'Christmas Came Early' Official Audio [JXS_BP Official] 176s up=false → rejected (kind audio, match (0.48, false))
+   - LISA - Christmas Came Early (Lyrics) [Ignite] 196s up=false → lyric 0.67 own=false
+  query: LISA Christmas Came Early This Year official video  
+   - LISA - Christmas Came Early (Visualizer) [LLOUD Official] 176s up=false → visualizer 1.27 own=true
+   - LISA - Christmas Came Early (Lyrics) [Vibe Music] 176s up=false → lyric 0.77 own=false
+   - Lisa - Christmas Came Early, Viva La Lisa Las Vegas 2026 [Davidenoide] 361s up=false → rejected (kind video, match (0.48, false))
+   - LISA - Christmas Came Early (Lyrics) [Creative Chaos] 176s up=false → lyric 0.74 own=false
+   - LISA - Christmas Came Early (Lyrics) 🎄 | Official Audio Lyrics [fan kid] 175s up=false → lyric 0.73 own=false
+   - LISA - Christmas Came Early (Lyric Video) [VÆYRA] 188s up=false → lyric 0.72 own=false
+   - LISA - Christmas Came Early (Lyric Video) [Eternity Music] 176s up=false → lyric 0.72 own=false
+   - LISA - Christmas Came Early (Sped Up) [Kye] 147s up=false → rejected (kind video, match (0.85, true))
+   - LISA - Christmas Came Early [Karaoke Video] [9Lyrics] 176s up=false → rejected (kind video, match (0.85, true))
+   - LISA - Christmas Came Early (FULL LIVE PERFORMANCE) | Viva La Lisa 💛 [EMMA JENNER] 213s up=false → rejected (kind other, match (0.85, true))
+   - LISA - Christmas Came Early (Lyrics) || "Everything I want is right here" [levelonee] 176s up=false → lyric 0.68 own=false
+   - LISA - Christmas Came Early  (Lyrics) [Rap Samurai] 176s up=false → lyric 0.67 own=false
+
+=== Pink Floyd - Dogs (Early version, Rough mix)
+  query: Pink Floyd Dogs (Early version, Rough mix)  
+   - Dogs (Early Version Rough Mix) [Pink Floyd] 1069s up=false → audio 1.30 own=true
+   - Pink Floyd - Dogs (Early Version Rough Mix - Official Video) [Pink Floyd] 1073s up=false → official 1.69 own=true
+   - Pink Floyd - You've Got To Be Crazy (Early version of Dogs) - Immersion Box [Pabloistify] 1093s up=false → rejected (kind video, match (0.48, false))
+   - 'Dogs' Pink Floyd Demo's 1976 Alternative version rare [Steve Mcalister] 828s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - PINK Floyd - The ROUGH MIX of 'Dogs' ... And What it Reveals About this Album? [Classic Album Review] 574s up=false → rejected (kind video, match (0.48, false))
+   - Pink Floyd - Dogs (Early Version Rough Mix) [Music 2] 1069s up=false → other 0.85 own=false
+   - Pink Floyd - Dogs: Part 1 (Early Version) [capillariesarchive] 493s up=false → rejected (kind video, match (0.48, false))
+   - Pink Floyd - Animals (Early 1976 Mix) - Full Demo Album [Pink Floyd Audio and Video Archives] 2136s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - Pink Floyd - Dogs (no middle section mix) [gd 047] 824s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - Pink Floyd - "Dogs" (Radio Friendly Edit) [rockchick2112] 331s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - The Extraction Tapes - DOGS (1976) Studio [ThinkFloyd61] 822s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs (The Extraction Tapes 2026 Remix) 1976 [MrObscureEclipse] 806s up=false → rejected (kind video, match (0.16000000000000003, false))
+  query: Pink Floyd Dogs (Early version, Rough mix) official video  
+   - Dogs (Early Version Rough Mix) [Pink Floyd] 1069s up=false → audio 1.30 own=true
+   - Pink Floyd - Dogs (Early Version Rough Mix - Official Video) [Pink Floyd] 1073s up=false → official 1.69 own=true
+   - Pink Floyd - Dogs (Early Version Rough Mix) [Music 2] 1069s up=false → other 0.88 own=false
+   - PINK Floyd - The ROUGH MIX of 'Dogs' ... And What it Reveals About this Album? [Classic Album Review] 574s up=false → rejected (kind video, match (0.48, false))
+   - 'Dogs' Pink Floyd Demo's 1976 Alternative version rare [Steve Mcalister] 828s up=false → rejected (kind video, match (0.32000000000000006, false))
+   - Pink Floyd - You've Got To Be Crazy (Early version of Dogs) - Immersion Box [Pabloistify] 1093s up=false → rejected (kind video, match (0.48, false))
+   - Pink Floyd - Dogs: Part 2 (Early Version) [capillariesarchive] 326s up=false → rejected (kind video, match (0.48, false))
+   - Dogs [Pink Floyd] 1026s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs [2018 Remix] [Pink Floyd] 1026s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs (1977) [ThinkFloyd61] 1105s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - Dogs (1977) legendado [ThinkFloyd61] 1070s up=false → rejected (kind video, match (0.16000000000000003, false))
+   - Pink Floyd - The Extraction Tapes - DOGS (1976) Studio [ThinkFloyd61] 822s up=false → rejected (kind video, match (0.16000000000000003, false))
+
+make VP9 test clip: status 0  subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.278397%
+frame=  100 fps= 26 q=62.0 Lsize=    1005KiB time=00:00:04.00 bitrate=2058.9kbits/s speed=1.04x elapsed=0:00:03.84    
+
+convert: OK in 2s
+     Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 3840x2160, 16850 kb/s, SAR 1:1 DAR 16:9, 25 fps, 25 tbr, 12800 tbn (default)
+     Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, mono, fltp, 280 kb/s (default)
