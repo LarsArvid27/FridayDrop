@@ -134,11 +134,12 @@ struct DownloadSettings: View {
             Section(L("If YouTube blocks downloads", "Si YouTube bloquea las descargas")) {
                 Picker(L("Use cookies from", "Usar cookies de"), selection: $cookiesBrowser) {
                     Text(L("Nothing (default)", "Nada (por defecto)")).tag("")
-                    Text("Safari").tag("safari")
-                    Text("Chrome").tag("chrome")
-                    Text("Firefox").tag("firefox")
-                    Text("Brave").tag("brave")
-                    Text("Edge").tag("edge")
+                    ForEach(Browsers.all, id: \.id) { b in Text(b.name).tag(b.id) }
+                }
+                if !cookiesBrowser.isEmpty && !Browsers.isInstalled(cookiesBrowser) {
+                    Label(fmt(L("%@ isn't on this Mac, so downloads run without cookies.", "%@ no está en este Mac, así que se descarga sin cookies."),
+                              Browsers.name(cookiesBrowser)), systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption).foregroundStyle(.orange)
                 }
                 Text(L("Only turn this on if downloads fail with a “confirm you're not a bot” message. It uses your YouTube sign-in from that browser. Safari also needs Full Disk Access for Friday Drop.",
                        "Actívalo solo si las descargas fallan con un mensaje de «confirma que no eres un bot». Usa tu sesión de YouTube de ese navegador. Con Safari, Friday Drop también necesita Acceso total al disco."))

@@ -16,8 +16,16 @@ struct DownloadOptions {
 
     var commonArgs: [String] {
         var a = ["--no-colors", "--ignore-config", "--no-warnings"]
-        if !cookiesBrowser.isEmpty { a += ["--cookies-from-browser", cookiesBrowser] }
+        if let c = Browsers.argument(for: cookiesBrowser) { a += ["--cookies-from-browser", c] }
         return a
+    }
+
+    var usesCookies: Bool { Browsers.argument(for: cookiesBrowser) != nil }
+
+    var withoutCookies: DownloadOptions {
+        var o = self
+        o.cookiesBrowser = ""
+        return o
     }
 }
 
@@ -70,6 +78,10 @@ enum Downloader {
         ]
         let r = await Shell.run(opts.ytdlp, args, jobID: jobID, environment: Tools.environment)
         if r.killed { return ([], "cancelled") }
+        if r.status != 0 && opts.usesCookies && Browsers.isCookieError(r.stderr) {
+            // The browser's cookies can't be read: search without them.
+            return await runSearch(query, count: count, opts: opts.withoutCookies, jobID: jobID)
+        }
         var list: [Candidate] = []
         for (i, line) in r.stdout.split(separator: "\n").enumerated() {
             let parts = line.split(separator: "\t", omittingEmptySubsequences: false)
@@ -92,6 +104,9 @@ enum Downloader {
         let args = opts.commonArgs + ["--skip-download", "--no-playlist", "--print", "%(upload_date)s",
                                       "https://www.youtube.com/watch?v=\(id)"]
         let r = await Shell.run(opts.ytdlp, args, jobID: jobID, environment: Tools.environment)
+        if r.status != 0 && opts.usesCookies && Browsers.isCookieError(r.stderr) {
+            return await uploadDate(id, opts: opts.withoutCookies, jobID: jobID)
+        }
         let d = r.stdout.trimmed
         return d.count == 8 && Int(d) != nil ? d : nil
     }
@@ -229,6 +244,11 @@ enum Downloader {
             return .success(file: final, meta: m)
         }
         if isUpcoming(r.stderr + r.stdout) { return .upcoming }
+        if opts.usesCookies && Browsers.isCookieError(r.stderr) {
+            // Can't read that browser's cookies: download without them.
+            return await download(url: url, folder: folder, baseName: baseName, opts: opts.withoutCookies, jobID: jobID,
+                                  onProgress: onProgress, onConverting: onConverting)
+        }
         return .failed(friendlyError(r.stderr.isEmpty ? r.stdout : r.stderr))
     }
 

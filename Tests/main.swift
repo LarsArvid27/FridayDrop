@@ -170,6 +170,11 @@ let lisa2 = [
 let pl2 = Matcher.choose(lisa2, artist: "LISA", song: "Christmas Came Early")
 check(pl2.clip == nil && pl2.alternative?.candidate.id == "DJ4v8fUcTvA", "fan breakdown rejected, official visualizer chosen")
 
+print("Cookies:")
+check(Browsers.isCookieError("ERROR: could not find chrome cookies database in \"/Users/x/Library/Application Support/Google/Chrome\""), "Chrome cookie error recognised")
+check(Browsers.argument(for: "") == nil, "no browser → no cookies")
+check(Browsers.argument(for: "chrome") == nil || Browsers.isInstalled("chrome"), "missing browser → no cookies")
+
 print("Old save file:")
 let oldJSON = """
 [{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]

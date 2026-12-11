@@ -144,7 +144,8 @@ struct ReleaseJob: Identifiable, Codable {
     }
 
     var doneCount: Int { items.filter { $0.status == .done }.count }
-    var missingCount: Int { items.filter { $0.status == .notFound || $0.status == .waiting }.count }
+    /// Songs that scheduled retries try again: not out yet, not found, or failed.
+    var missingCount: Int { items.filter { $0.status == .notFound || $0.status == .waiting || $0.status == .failed }.count }
     var pendingCount: Int { items.filter { $0.status == .pending }.count }
     var failedCount: Int { items.filter { $0.status == .failed }.count }
 }
