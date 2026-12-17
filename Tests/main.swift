@@ -49,6 +49,39 @@ check(SongItem.parseLine("Rosalía\tLUX\tÁlbum")?.album == "LUX", "spreadsheet 
 check(item("Lacuei")?.song == "La Positiva", "no quotes")
 check(item("KG970")?.song == "RELOAD", "short line")
 
+print("Pipe-separated list (Artist | Song | Type):")
+let pipeList = """
+Amaral, Manuel Carrasco | La Suerte (Versión Extendida) | Single + Vídeo
+Dani Martín | Papá | Single + Vídeo
+Claudia Arenas, Olivia Bay | Ellas | Single + Vídeo
+Guille Toledano | Directo Luz de Gas | Vídeo
+GALE | No Me Pares | Single
+Tutu with Ñengo | RG4L | Single
+Luck Ra | Bombón | Single
+Natanael Cano, Tito Double P, Víctor Mendivil, Ovi | DMX | Single
+Boza | Job 13:15 | Single
+Burna Boy | Miracle | Single
+Lous and the Yakuza | Lonely | Single
+KG970 | LO MALO MOLA | Single + Vídeo
+Marshal Ventura, Toni Quintana | Son de Amores | Single
+Rosalía | LUX | Álbum
+Rosalía | LUX | Álbum | Foco: Berghain
+Slayyyter - Wor$t man in America | Álbum
+"""
+let pipes = SongItem.parse(pipeList)
+for i in pipes { print("    [\(i.artist)] [\(i.song)] album=[\(i.album ?? "")]") }
+check(pipes.count == 16, "16 songs (got \(pipes.count))")
+check(pipes.first?.artist == "Amaral, Manuel Carrasco" && pipes.first?.song == "La Suerte (Versión Extendida)", "Single + Vídeo column dropped")
+check(pipes.first { $0.artist == "Guille Toledano" }?.song == "Directo Luz de Gas", "Vídeo column dropped")
+check(pipes.first { $0.artist == "Boza" }?.song == "Job 13:15", "colon in title kept")
+check(pipes.first { $0.artist == "Rosalía" && $0.song.isEmpty }?.album == "LUX", "Álbum column → album without focus")
+check(pipes.first { $0.artist == "Rosalía" && $0.song == "Berghain" }?.album == "LUX", "Álbum column + Foco")
+check(pipes.last?.artist == "Slayyyter" && pipes.last?.album == "Wor$t man in America", "dash + pipe type")
+for i in pipes {
+    let back = SongItem.parseLine(i.asLine)
+    check(back.map { $0.sameSong(as: i) } == true, "round trip \(i.asLine)")
+}
+
 print("Focus variants:")
 let variants = [
     "Slayyyter — “Wor$t man in America” — Álbum - Focus: Nekromantik",

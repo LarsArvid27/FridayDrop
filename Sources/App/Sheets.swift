@@ -6,8 +6,8 @@ private func markdown(_ s: String) -> Text {
 }
 
 private var listHelp: String {
-    L("One per line: **Artist - Song**. Two columns pasted from a spreadsheet work too. For albums, add **Focus: Song** (or **Foco: Song**) and only that song is downloaded. To force a specific video, add its YouTube link to the line.",
-      "Una por línea: **Artista - Canción**. También puedes pegar dos columnas de una hoja de cálculo. Para álbumes, añade **Foco: Canción** (o **Focus: Canción**) y solo se descarga esa canción. Para forzar un vídeo concreto, añade su enlace de YouTube a la línea.")
+    L("One per line: **Artist - Song** or **Artist | Song | Single**. Columns pasted from a spreadsheet work too. For albums, add **Focus: Song** (or **Foco: Song**) and only that song is downloaded. To force a specific video, add its YouTube link to the line.",
+      "Una por línea: **Artista - Canción** o **Artista | Canción | Single**. También puedes pegar columnas de una hoja de cálculo. Para álbumes, añade **Foco: Canción** (o **Focus: Canción**) y solo se descarga esa canción. Para forzar un vídeo concreto, añade su enlace de YouTube a la línea.")
 }
 
 /// Big text box with a live preview of what was understood.

@@ -31,6 +31,12 @@ enum ListParser {
     /// "Focus:" or "Foco:" (any case), with an optional separator before it: "| Focus:", "- foco:", "(Focus:".
     static let focusPattern = #"\s*[|/–—-]?\s*[\(\[]?\s*\bfoc(?:us|o)\s*:\s*"#
 
+    /// A "type" column: "Single", "Single + Vídeo", "Vídeo", "Álbum", "EP + Videoclip"…
+    static func isTypeColumn(_ s: String) -> Bool {
+        let words = "\(releaseTags)|v[ií]deo|videoclip|video clip|lyric video|visualizer|focus track|audio"
+        return s.trimmed.regexRange("^((\(words))\\s*([+&/,]|\\by\\b|\\band\\b)?\\s*)+$") != nil
+    }
+
     /// Tags that mean "this is an album / EP", not a single.
     static let albumTags = "album|álbum|ep|lp|mixtape|deluxe|deluxe edition"
 
@@ -73,18 +79,31 @@ extension SongItem {
         var artist = ""
         var title = ""
         var isAlbum = false
-        if line.contains("\t") {
-            let parts = line.components(separatedBy: "\t").map { $0.trimmed }.filter { !$0.isEmpty }
-            artist = parts.first ?? ""
-            title = parts.dropFirst().first ?? ""
-            if parts.count > 2 {
-                // Third column may be "Single"/"Album" or a focus song.
-                let rest = parts.dropFirst(2).joined(separator: " ")
-                if rest.regexRange("^(\(ListParser.albumTags))$") != nil { isAlbum = true }
-                if rest.regexRange("^(\(ListParser.releaseTags))$") == nil, focus == nil, rest.regexRange(#"^foc"#) == nil {
-                    title += " " + rest
+
+        // Columns: "Artist<tab>Song<tab>Type" (spreadsheet) or "Artist | Song | Single + Vídeo".
+        let columnSep: String? = line.contains("\t") ? "\t" : (line.contains("|") ? "|" : nil)
+        var columns: [String] = []
+        if let sep = columnSep {
+            columns = line.components(separatedBy: sep).map { $0.trimmed }.filter { !$0.isEmpty }
+            // "Artist - Song | Single": the pipe only separates the type, the dash separates artist and song.
+            if sep == "|", columns.count >= 2, ListParser.isTypeColumn(columns[1]) {
+                for c in columns.dropFirst() where c.regexRange("\\b(\(ListParser.albumTags))\\b") != nil { isAlbum = true }
+                line = columns[0]
+                columns = []
+            }
+        }
+        if columns.count >= 2 {
+            artist = columns[0]
+            title = columns[1]
+            for c in columns.dropFirst(2) {
+                if ListParser.isTypeColumn(c) {
+                    if c.regexRange("\\b(\(ListParser.albumTags))\\b") != nil { isAlbum = true }
+                } else if focus == nil, c.regexRange(#"^foc"#) == nil {
+                    title += " " + c
                 }
             }
+        } else if columns.count == 1 && columnSep == "\t" {
+            return nil
         } else if let r = line.regexRange(#"\s+[-–—]+\s+"#) {
             artist = String(line[..<r.lowerBound])
             title = String(line[r.upperBound...])
