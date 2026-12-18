@@ -208,6 +208,13 @@ check(Browsers.isCookieError("ERROR: could not find chrome cookies database in \
 check(Browsers.argument(for: "") == nil, "no browser → no cookies")
 check(Browsers.argument(for: "chrome") == nil || Browsers.isInstalled("chrome"), "missing browser → no cookies")
 
+print("Collaboration channels:")
+let dmxArtist = "Natanael Cano, Tito Double P, Víctor Mendivil, Ovi"
+check(Matcher.isOwnChannel("Natanael Cano and 4 more", artist: dmxArtist), "“Natanael Cano and 4 more” is the artist's channel")
+check(Matcher.isOwnChannel("Natanael Cano y 4 más", artist: dmxArtist), "Spanish “y 4 más”")
+check(Matcher.isOwnChannel("Tito Double P, Natanael Cano", artist: dmxArtist), "list of channels")
+check(!Matcher.isOwnChannel("Corridos Fans and 2 more", artist: dmxArtist), "unknown channels still not trusted")
+
 print("Old save file:")
 let oldJSON = """
 [{"id":"6B0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","name":"Lanzamientos","date":786000000,"items":[{"id":"7C0D8D31-4C8E-4B39-9C55-0E1B3E0F2A11","artist":"Cano","song":"No tiene sentido","status":"done","progress":1}],"state":"finished","attempts":0}]

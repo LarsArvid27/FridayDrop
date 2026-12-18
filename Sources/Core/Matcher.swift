@@ -45,6 +45,17 @@ enum Matcher {
 
     /// True for "Ozuna", "OzunaVEVO", "Ozuna Official", "Ozuna - Topic"; false for "Ozo Vibes Daily" or "Bad Bunny jr".
     static func isOwnChannel(_ channel: String, artist: String) -> Bool {
+        // Collaborations: YouTube shows "Natanael Cano and 4 more" / "Natanael Cano y 4 más",
+        // or lists the channels: "Natanael Cano, Tito Double P". Any of them counts.
+        let trimmedCollab = channel.replacingRegex(#"\s+(and|y|e|et|und|&)\s+\d+\s+(more|others?|más|mas|otros?|plus|autres|weitere)\s*$"#, with: "")
+        let parts = trimmedCollab.components(separatedBy: CharacterSet(charactersIn: ",&")).map { $0.trimmed }.filter { !$0.isEmpty }
+        if parts.count > 1 || trimmedCollab != channel {
+            return parts.contains { singleChannelIsOwn($0, artist: artist) }
+        }
+        return singleChannelIsOwn(channel, artist: artist)
+    }
+
+    private static func singleChannelIsOwn(_ channel: String, artist: String) -> Bool {
         var ch = channel.lowercased()
         for suffix in [" - topic", "- topic", " topic"] where ch.hasSuffix(suffix) { ch = String(ch.dropLast(suffix.count)) }
         let cc = compact(ch)
