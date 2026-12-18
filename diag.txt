@@ -1,0 +1,61 @@
+ 2215   0.0  91152 /Users/runner/work/FridayDrop/FridayDrop/build/Friday Drop.app/Contents/MacOS/FridayDrop
+2026-12-18 09:24:37.150 Df FridayDrop[2215:27f7] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-18 09:24:37.150 Df FridayDrop[2215:27f7] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-18 09:24:37.150 Df FridayDrop[2215:27f7] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-18 09:24:37.150 Df FridayDrop[2215:27f7] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-18 09:24:37.246 A  FridayDrop[2215:27f7] (CoreFoundation) Loading Preferences From System CFPrefsD
+2026-12-18 09:24:37.252 Df FridayDrop[2215:27f7] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.gms.availability.notification
+2026-12-18 09:24:37.252 Df FridayDrop[2215:27f7] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.os-eligibility-domain.change.greymatter
+2026-12-18 09:24:37.252 Df FridayDrop[2215:27f7] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.language.changed
+2026-12-18 09:24:37.252 Df FridayDrop[2215:27f7] [com.apple.WritingTools:Default] isAvailable value changed: featureEnabled = true, isMDMAllowed = true, gmAvailable (current) = false
+2026-12-18 09:24:37.253 A  FridayDrop[2215:27f7] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-18 09:24:37.259 Df FridayDrop[2215:27f7] [com.apple.AppKit:Appearance] NSApp cache appearance:
+-NSRequiresAquaSystemAppearance: 0
+-appearance: (null)
+-effectiveAppearance: <NSCompositeAppearance: 0x60000171c240
+ (
+    "<NSAquaAppearance: 0x60000171cc60>",
+    "<NSSystemAppearance: 0x60000171c1b0>"
+)>
+2026-12-18 09:24:37.266 A  FridayDrop[2215:27f7] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-18 09:24:37.266 A  FridayDrop[2215:27f7] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-18 09:24:37.277 A  FridayDrop[2215:280b] (libsystem_info.dylib) Membership API: translate identifier
+2026-12-18 09:24:37.289 Df FridayDrop[2215:280b] [com.apple.xpc:connection] [0x600001a19680] activating connection: mach=true listener=false peer=false name=com.apple.dock.fullscreen
+2026-12-18 09:24:37.289 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001918a00] activating connection: mach=true listener=false peer=false name=com.apple.fonts
+2026-12-18 09:24:37.309 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x12263d0a0] activating connection: mach=true listener=false peer=false name=com.apple.appkit.restoration_storage
+2026-12-18 09:24:37.310 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001a1c3c0] activating connection: mach=true listener=false peer=false name=com.apple.coreservices.appleevents
+2026-12-18 09:24:37.310 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x122605dc0] Channel could not return listener port.
+2026-12-18 09:24:37.311 Df FridayDrop[2215:27f7] [com.apple.processmanager:front-35286506] SignalReady: pid=2215 asn=0x0-0x21021
+2026-12-18 09:24:37.311 Df FridayDrop[2215:27f7] [com.apple.processmanager:front-35286506] SIGNAL: pid=2215 asn=0x0x-0x21021
+2026-12-18 09:24:37.313 A  FridayDrop[2215:27f7] (CoreFoundation) Loading Preferences From System CFPrefsD
+2026-12-18 09:24:37.342 Df FridayDrop[2215:27f7] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) Restoring windows
+2026-12-18 09:24:37.342 Df FridayDrop[2215:27f7] [com.apple.AppKit:StateRestoration] -[NSApplication _reopenWindowsAsNecessaryIncludingRestorableState:withFullFidelity:completionHandler:] shouldRestoreState=1 hasPersistentStateToRestore=0 shouldStillRestoreStateAfterPrompting=0
+2026-12-18 09:24:37.342 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001a141e0] activating connection: mach=true listener=false peer=false name=com.apple.window_proxies
+2026-12-18 09:24:37.342 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001a141e0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-18 09:24:37.364 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x122658dd0] activating connection: mach=true listener=false peer=false name=com.apple.windowmanager.server
+2026-12-18 09:24:37.368 A  FridayDrop[2215:27f7] (CoreFoundation) Loading Preferences From User CFPrefsD
+2026-12-18 09:24:37.376 A  FridayDrop[2215:27f7] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-18 09:24:37.444 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x12262bca0] activating connection: mach=true listener=false peer=false name=com.apple.iconservices
+2026-12-18 09:24:37.445 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x12382af20] activating connection: mach=true listener=false peer=false name=com.apple.iconservices.store
+2026-12-18 09:24:37.496 Df FridayDrop[2215:27f7] [com.apple.AppKit:Window] order window front conditionally: 1e related: 0
+2026-12-18 09:24:37.496 Df FridayDrop[2215:27f7] [com.apple.AppKit:AutomaticTermination] void _NSEnableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-18 09:24:37.497 Df FridayDrop[2215:2809] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-18 09:24:37.497 Df FridayDrop[2215:2809] [com.apple.xpc:session] [0x600000649130] Session created.
+2026-12-18 09:24:37.497 Df FridayDrop[2215:2809] [com.apple.xpc:session] [0x600000649130] Session created from connection [0x600001a142d0]
+2026-12-18 09:24:37.497 Df FridayDrop[2215:2809] [com.apple.xpc:connection] [0x600001a142d0] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-18 09:24:37.497 Df FridayDrop[2215:2809] [com.apple.xpc:session] [0x600000649130] Session activated
+2026-12-18 09:24:37.506 Df FridayDrop[2215:27f7] [com.apple.AppKit:AutomaticTermination] void _NSEnableAutomaticTerminationAndLog(NSString *) Restoring windows
+2026-12-18 09:24:37.514 Df FridayDrop[2215:27f7] [com.apple.UserNotifications:Connections] [app.fridaydrop.FridayDrop] Creating a user notification center
+2026-12-18 09:24:37.514 Df FridayDrop[2215:27f7] [com.apple.UserNotifications:Connections] [app.fridaydrop.FridayDrop] Requesting authorization with options 6
+2026-12-18 09:24:37.515 Df FridayDrop[2215:2809] [com.apple.xpc:connection] [0x123829db0] activating connection: mach=true listener=false peer=false name=com.apple.usernotifications.listener
+2026-12-18 09:24:37.984 Df FridayDrop[2215:27f7] [com.apple.AppKit:Window] order all windows front 130566527000
+2026-12-18 09:24:37.985 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001a10b40] activating connection: mach=false listener=false peer=false name=com.apple.ViewBridgeAuxiliary
+2026-12-18 09:24:37.998 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x122747ce0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-18 09:24:37.998 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x122780210] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-18 09:24:37.998 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x122780210] Channel could not return listener port.
+2026-12-18 09:24:37.999 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001a10b40] invalidated after the last release of the connection object
+2026-12-18 09:24:38.000 A  FridayDrop[2215:27f7] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-18 09:24:38.227 Df FridayDrop[2215:27f7] [com.apple.xpc:connection] [0x600001a15590] activating connection: mach=false listener=false peer=false name=com.apple.hiservices-xpcservice
+2026-12-18 09:24:42.283 Df FridayDrop[2215:27f7] [com.apple.AppKit:AutomaticTermination] void _updateToReflectAutomaticTerminationState(void) Setting _kLSApplicationWouldBeTerminatedByTALKey=0
+2026-12-18 09:24:47.087 Df FridayDrop[2215:280b] [com.apple.launchservices:db] NotifyToken::RegisterDispatch(user.uid.501.com.apple.LaunchServices.database) fired for session key <private>
+2026-12-18 09:24:48.263 Df FridayDrop[2215:280b] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
